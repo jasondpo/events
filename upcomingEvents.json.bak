@@ -1,15 +1,16 @@
 [
     {
         "title": "Sample Event",
-        "date": "2024-07-01",
+        "date": "07-01-2024",
         "time": "18:00",
         "location": "Sample Location",
         "description": "This is a sample event description.",
+        "documentation": "Sample Documentation",
         "website": "Sample Website"
     },
     {
-        "title": "Another Event",
-        "date": "2024-07-15",
+        "title": "Via Colori",
+        "date": "07-15-2024",
         "time": "20:00",
         "location": "Another Location",
         "description": "This is another event description.",
@@ -17,27 +18,26 @@
     },
     {
         "title": "Third Event",
-        "date": "2024-07-15",
+        "date": "07-15-2024",
         "time": "20:00",
         "location": "Third Location",
         "description": "This is the third event description.",
         "website": "Third Website"
     },
-        {
+    {
         "title": "Fourth Event",
-        "date": "2024-07-15",
+        "date": "07-15-2024",
         "time": "20:00",
+        "website": "Fourth Website",
         "location": "Fourth Location",
-        "description": "This is the Fourth event description.",
-        "website": "Fourth Website"
+        "description": "This is the Fourth event description. Will it save?"
     },
     {
         "title": "Fifth Event",
-        "date": "2024-07-20",
+        "date": "07-20-2024",
         "time": "19:00",
         "location": "Fifth Location",
         "description": "This is the Fifth event description.",
         "website": "Fifth Website"
     }
-
 ]

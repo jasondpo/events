@@ -20,6 +20,22 @@ if (empty($_SESSION['csrf'])) {
 
 function h($s) { return htmlspecialchars((string)$s, ENT_QUOTES, 'UTF-8'); }
 
+function format_event_date($value) {
+    $date = DateTimeImmutable::createFromFormat('!Y-m-d', (string)$value);
+    if ($date === false || $date->format('Y-m-d') !== (string)$value) {
+        return $value;
+    }
+    return $date->format('F j, Y');
+}
+
+function format_event_time($value) {
+    $time = DateTimeImmutable::createFromFormat('!H:i', (string)$value);
+    if ($time === false || $time->format('H:i') !== (string)$value) {
+        return $value;
+    }
+    return $time->format('g:i A');
+}
+
 function load_events() {
     $raw = @file_get_contents(DATA_FILE);
     $data = json_decode($raw === false ? '[]' : ltrim($raw, "\xEF\xBB\xBF"), true);
@@ -57,6 +73,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $event = [];
     foreach ($fields as $f) {
         $event[$f] = trim($_POST[$f] ?? '');
+    }
+    if (($_POST['time_option'] ?? '') === 'all_day') {
+        $event['time'] = 'All day';
+    } elseif (($_POST['time_option'] ?? '') === 'all_weekend') {
+        $event['time'] = 'All weekend';
     }
 
     if ($action === 'create' || $action === 'update') {
@@ -128,7 +149,9 @@ main{max-width:900px;margin:20px auto;padding:0 16px}
 .card{background:#fff;border-radius:6px;padding:14px;margin-bottom:12px;box-shadow:0 1px 3px #0002}
 label{display:block;font-weight:600;margin:8px 0 4px}
 input[type=text],input[type=date],input[type=time],textarea{width:100%;box-sizing:border-box;padding:8px;border:1px solid #bbb;border-radius:4px;font:inherit}
+input[type=radio]{width:auto}
 textarea{min-height:90px}
+.time-option{display:flex;align-items:center;gap:6px;font-weight:400;margin:8px 0 4px}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
 button,.btn{padding:6px 12px;border:0;border-radius:4px;background:#1f3a5f;color:#fff;cursor:pointer;text-decoration:none;font-size:14px;display:inline-block}
 .danger{background:#b3261e}.gray{background:#6b7280}
@@ -141,6 +164,7 @@ button,.btn{padding:6px 12px;border:0;border-radius:4px;background:#1f3a5f;color
 <body>
 <header>
  <h2>Upcoming Events Admin</h2>
+ <a href="instructionsAdmin.php" style="color:#fff">Event Instructions Admin</a>
 </header>
 <main>
 <?php if ($msg): ?><div class="msg ok"><?= h($msg) ?></div><?php endif; ?>
@@ -163,7 +187,20 @@ button,.btn{padding:6px 12px;border:0;border-radius:4px;background:#1f3a5f;color
    </div>
    <div>
     <label>Time</label>
-    <input type="time" name="time" value="<?= h($editItem['time'] ?? '') ?>">
+    <?php $timeOption = ($editItem['time'] ?? '') === 'All day' ? 'all_day' : ((($editItem['time'] ?? '') === 'All weekend') ? 'all_weekend' : 'time'); ?>
+    <input type="time" id="eventTime" name="time" value="<?= h(in_array($timeOption, ['all_day', 'all_weekend'], true) ? '' : ($editItem['time'] ?? '')) ?>" <?= $timeOption !== 'time' ? 'disabled' : '' ?>>
+    <label class="time-option" for="regularTime">
+     <input type="radio" id="regularTime" name="time_option" value="time" <?= $timeOption === 'time' ? 'checked' : '' ?>>
+     Specific start time
+    </label>
+    <label class="time-option" for="allDay">
+     <input type="radio" id="allDay" name="time_option" value="all_day" <?= $timeOption === 'all_day' ? 'checked' : '' ?>>
+     All day
+    </label>
+    <label class="time-option" for="allWeekend">
+     <input type="radio" id="allWeekend" name="time_option" value="all_weekend" <?= $timeOption === 'all_weekend' ? 'checked' : '' ?>>
+     All weekend
+    </label>
    </div>
   </div>
 
@@ -189,9 +226,9 @@ button,.btn{padding:6px 12px;border:0;border-radius:4px;background:#1f3a5f;color
  <div class="card">
   <strong><?= $i + 1 ?>. <?= h($it['title'] ?? '') ?></strong>
   <div class="meta">
-   Date: <?= h($it['date'] ?? '') ?>
+   Date: <?= h(format_event_date($it['date'] ?? '')) ?>
    <br>
-   Time: <?= !empty($it['time']) ? h($it['time']) : '' ?>
+   Time: <?= !empty($it['time']) ? h(format_event_time($it['time'])) : '' ?>
    <br>
    Location: <?php if (!empty($it['location'])): ?> <?= h($it['location']) ?><?php endif; ?>
     <br>
@@ -220,5 +257,16 @@ button,.btn{padding:6px 12px;border:0;border-radius:4px;background:#1f3a5f;color
 <?php endforeach; ?>
 <?php if (!$items): ?><p>No events yet.</p><?php endif; ?>
 </main>
+<script>
+const eventTime = document.getElementById('eventTime');
+document.querySelectorAll('input[name="time_option"]').forEach(option => {
+    option.addEventListener('change', () => {
+        eventTime.disabled = option.value !== 'time';
+        if (option.value !== 'time') {
+            eventTime.value = '';
+        }
+    });
+});
+</script>
 </body>
 </html>
