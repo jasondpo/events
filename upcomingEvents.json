@@ -31,5 +31,13 @@
         "location": "Fifth Location",
         "description": "This is the Fifth event description.",
         "website": "Fifth Website"
+    },
+    {
+        "title": "Dave Cheppell Show",
+        "date": "2026-11-04",
+        "time": "23:51",
+        "website": "Davechappel.com",
+        "location": "Yum Center",
+        "description": "A legendary comedy show"
     }
 ]

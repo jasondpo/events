@@ -25,14 +25,6 @@
         "website": "Third Website"
     },
     {
-        "title": "Fourth Event",
-        "date": "07-15-2024",
-        "time": "20:00",
-        "website": "Fourth Website",
-        "location": "Fourth Location",
-        "description": "This is the Fourth event description. Will it save?"
-    },
-    {
         "title": "Fifth Event",
         "date": "07-20-2024",
         "time": "19:00",

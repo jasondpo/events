@@ -61,5 +61,14 @@
         "shift": "Third",
         "post": "18:16",
         "event": "Third Event"
+    },
+    {
+        "name": "Carla Ewing",
+        "date": "2026-11-04",
+        "number": "8592408504",
+        "department": "Deed Room",
+        "shift": "First",
+        "post": "14:55",
+        "event": "Dave Cheppell Show"
     }
 ]

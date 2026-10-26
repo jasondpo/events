@@ -52,5 +52,14 @@
         "shift": "Third",
         "post": "16:59",
         "event": "Via Colori"
+    },
+    {
+        "name": "David Curtis",
+        "date": "2026-10-20",
+        "number": "8592408509",
+        "department": "Public Relations",
+        "shift": "Third",
+        "post": "18:16",
+        "event": "Third Event"
     }
 ]
