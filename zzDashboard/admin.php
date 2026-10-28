@@ -25,6 +25,12 @@ if (empty($_SESSION['csrf'])) {
 
 function h($s) { return htmlspecialchars((string)$s, ENT_QUOTES, 'UTF-8'); }
 
+// Answers are stored as HTML by the rich text editor; the list shows a plain-text preview.
+function answer_preview($html) {
+    $text = preg_replace('/<\/(p|li|h[1-6]|blockquote)>|<br\s*\/?>/i', "\n", (string)$html);
+    return trim(html_entity_decode(strip_tags($text), ENT_QUOTES, 'UTF-8'));
+}
+
 function path_for($key) { return __DIR__ . '/' . $key . '.json'; }
 
 function load_items($key) {
@@ -71,6 +77,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $idx = filter_var($_POST['index'] ?? null, FILTER_VALIDATE_INT);
     $q = trim($_POST['question'] ?? '');
     $a = trim($_POST['answer'] ?? '');
+    if ($a === '<p><br></p>') {
+        $a = '';
+    }
 
     if ($action === 'create' || $action === 'update') {
         if ($q === '') {
@@ -133,12 +142,16 @@ $editing = isset($_GET['edit']) ? filter_var($_GET['edit'], FILTER_VALIDATE_INT)
  label{display:block;font-weight:600;margin:8px 0 4px}
  input[type=text],textarea{width:100%;box-sizing:border-box;padding:8px;border:1px solid #bbb;border-radius:4px;font:inherit}
  textarea{min-height:110px}
+ .rt-editor{background:#fff;min-height:140px;font:inherit}
+ .ql-toolbar.ql-snow{border-radius:4px 4px 0 0;background:#fff}
+ .ql-container.ql-snow{border-radius:0 0 4px 4px}
  button,.btn{padding:6px 12px;border:0;border-radius:4px;background:#1f3a5f;color:#fff;cursor:pointer;text-decoration:none;font-size:14px;display:inline-block}
  .danger{background:#b3261e}.gray{background:#6b7280}
  .row{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}.row form{margin:0}
  .msg{padding:10px;border-radius:4px;margin-bottom:12px}.ok{background:#d9f2dd}.bad{background:#f8d7da}
  .ans{white-space:pre-wrap;color:#444;margin-top:6px}
 </style>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.snow.css">
 </head>
 <body>
 <header>
@@ -160,7 +173,9 @@ $editing = isset($_GET['edit']) ? filter_var($_GET['edit'], FILTER_VALIDATE_INT)
   <input type="hidden" name="file" value="<?= h($key) ?>">
   <input type="hidden" name="action" value="create">
   <label>Question</label><input type="text" name="question" required>
-  <label>Answer</label><textarea name="answer"></textarea>
+  <label>Answer</label>
+  <input type="hidden" name="answer">
+  <div class="rt-editor"></div>
   <div class="row"><button>Add</button></div>
  </form>
 </div>
@@ -174,12 +189,14 @@ $editing = isset($_GET['edit']) ? filter_var($_GET['edit'], FILTER_VALIDATE_INT)
    <input type="hidden" name="action" value="update">
    <input type="hidden" name="index" value="<?= $i ?>">
    <label>Question</label><input type="text" name="question" value="<?= h($it['question'] ?? '') ?>" required>
-   <label>Answer</label><textarea name="answer"><?= h($it['answer'] ?? '') ?></textarea>
+   <label>Answer</label>
+   <input type="hidden" name="answer" value="<?= h($it['answer'] ?? '') ?>">
+   <div class="rt-editor"></div>
    <div class="row"><button>Save</button><a class="btn gray" href="?file=<?= h($key) ?>">Cancel</a></div>
   </form>
  <?php else: ?>
   <strong><?= $i + 1 ?>. <?= h($it['question'] ?? '') ?></strong>
-  <div class="ans"><?= h($it['answer'] ?? '') ?></div>
+  <div class="ans"><?= h(answer_preview($it['answer'] ?? '')) ?></div>
   <div class="row">
    <a class="btn" href="?file=<?= h($key) ?>&edit=<?= $i ?>">Edit</a>
    <?php foreach (['up' => '↑', 'down' => '↓'] as $dir => $sym): ?>
@@ -205,5 +222,38 @@ $editing = isset($_GET['edit']) ? filter_var($_GET['edit'], FILTER_VALIDATE_INT)
 <?php endforeach; ?>
 <?php if (!$items): ?><p>No entries yet.</p><?php endif; ?>
 </main>
+<script src="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.js"></script>
+<script>
+// Each form pairs a hidden "answer" input with an editor; the input carries the HTML to and from the server.
+document.querySelectorAll('.rt-editor').forEach(el => {
+    const form = el.closest('form');
+    const input = form.querySelector('input[name="answer"]');
+    const quill = new Quill(el, {
+        theme: 'snow',
+        modules: {
+            toolbar: [
+                [{ header: [1, 2, 3, false] }],
+                ['bold', 'italic', 'underline', 'strike'],
+                [{ list: 'ordered' }, { list: 'bullet' }],
+                ['link', 'blockquote'],
+                ['clean']
+            ]
+        }
+    });
+
+    const initial = input.value;
+    if (initial) {
+        // Older entries are plain text with newlines, not HTML.
+        const html = /<[a-z][\s\S]*>/i.test(initial)
+            ? initial
+            : '<p>' + initial.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/\n/g, '<br>') + '</p>';
+        quill.clipboard.dangerouslyPasteHTML(html);
+    }
+
+    form.addEventListener('submit', () => {
+        input.value = quill.getText().trim() === '' ? '' : quill.root.innerHTML;
+    });
+});
+</script>
 </body>
 </html>

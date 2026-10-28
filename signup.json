@@ -1,0 +1,26 @@
+[
+    {
+        "fname": "Jason",
+        "lname": "Dobbins",
+        "department": "Public Relations",
+        "jobTitle": "Webmaster",
+        "wNumber": "5025745023",
+        "cellNumber": "8592408508"
+    },
+    {
+        "fname": "Carla",
+        "lname": "Ewing",
+        "department": "Deed Room",
+        "jobTitle": "Coordinator",
+        "wNumber": "8592408504",
+        "cellNumber": "8592408505"
+    },
+    {
+        "fname": "John",
+        "lname": "Doe",
+        "department": "Marketing",
+        "jobTitle": "Manager",
+        "wNumber": "8592408506",
+        "cellNumber": "8592408507"
+    }
+]

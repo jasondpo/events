@@ -1,0 +1,275 @@
+<?php
+// Signup JSON editor: create, update, and delete entries in signup.json.
+// Set ADMIN_PASSWORD to require HTTP Basic auth (empty = no auth; only do that locally).
+const ADMIN_PASSWORD = '';
+const DATA_FILE = __DIR__ . '/signup.json';
+const FIELDS = ['fname', 'lname', 'department', 'jobTitle', 'wNumber', 'cellNumber'];
+const SORT_OPTIONS = [
+    'file' => 'Order added',
+    'jobTitle' => 'Job title',
+    'department' => 'Department name',
+];
+
+if (ADMIN_PASSWORD !== '') {
+    $pw = $_SERVER['PHP_AUTH_PW'] ?? '';
+    if (!hash_equals(ADMIN_PASSWORD, $pw)) {
+        header('WWW-Authenticate: Basic realm="Signup Admin"');
+        http_response_code(401);
+        exit('Authentication required');
+    }
+}
+
+session_start();
+if (empty($_SESSION['csrf'])) {
+    $_SESSION['csrf'] = bin2hex(random_bytes(16));
+}
+
+function h($value) {
+    return htmlspecialchars((string)$value, ENT_QUOTES, 'UTF-8');
+}
+
+// Displays 10-digit numbers (optionally with a leading 1) as (555) 555-5555; other values are left as-is.
+function display_phone($number) {
+    $digits = preg_replace('/\D/', '', (string)$number);
+    if (strlen($digits) === 11 && $digits[0] === '1') {
+        $digits = substr($digits, 1);
+    }
+    if (strlen($digits) !== 10) {
+        return $number;
+    }
+    return sprintf('(%s) %s-%s', substr($digits, 0, 3), substr($digits, 3, 3), substr($digits, 6));
+}
+
+function load_signups() {
+    $raw = file_get_contents(DATA_FILE);
+    if ($raw === false) {
+        return false;
+    }
+    $data = json_decode(ltrim($raw, "\xEF\xBB\xBF"), true);
+    if (json_last_error() !== JSON_ERROR_NONE || !is_array($data)) {
+        return false;
+    }
+    foreach ($data as $entry) {
+        if (!is_array($entry)) {
+            return false;
+        }
+        foreach (FIELDS as $field) {
+            if (isset($entry[$field]) && !is_scalar($entry[$field])) {
+                return false;
+            }
+        }
+    }
+    return array_values($data);
+}
+
+function save_signups(array $items) {
+    $json = json_encode($items, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+    if ($json === false) {
+        return false;
+    }
+
+    $path = DATA_FILE;
+    if (is_file($path) && !copy($path, $path . '.bak')) {
+        return false;
+    }
+    $tmp = $path . '.tmp';
+    if (file_put_contents($tmp, $json . "\n", LOCK_EX) === false) {
+        return false;
+    }
+    if (!rename($tmp, $path)) {
+        unlink($tmp);
+        return false;
+    }
+    return true;
+}
+
+$msg = '';
+$err = '';
+$sortInput = $_POST['sort'] ?? $_GET['sort'] ?? 'file';
+$sort = (is_string($sortInput) && isset(SORT_OPTIONS[$sortInput])) ? $sortInput : 'file';
+$sortQuery = $sort === 'file' ? '' : 'sort=' . $sort;
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    if (!hash_equals($_SESSION['csrf'], $_POST['csrf'] ?? '')) {
+        http_response_code(403);
+        exit('Invalid CSRF token');
+    }
+
+    $items = load_signups();
+    $action = $_POST['action'] ?? '';
+    $idx = filter_var($_POST['index'] ?? null, FILTER_VALIDATE_INT);
+
+    if ($items === false) {
+        $err = 'Could not read valid signup data from signup.json.';
+    } elseif ($action === 'create' || $action === 'update') {
+        $entry = [];
+        foreach (FIELDS as $field) {
+            $value = $_POST[$field] ?? '';
+            $entry[$field] = is_string($value) ? trim($value) : '';
+        }
+
+        if ($entry['fname'] === '' || $entry['lname'] === '') {
+            $err = 'First and last name are required.';
+        } elseif ($action === 'create') {
+            $items[] = $entry;
+            $msg = 'Signup added.';
+        } elseif ($idx !== false && isset($items[$idx])) {
+            $items[$idx] = $entry;
+            $msg = 'Signup updated.';
+        } else {
+            $err = 'Signup entry not found.';
+        }
+    } elseif ($action === 'delete') {
+        if ($idx !== false && isset($items[$idx])) {
+            array_splice($items, $idx, 1);
+            $msg = 'Signup deleted.';
+        } else {
+            $err = 'Signup entry not found.';
+        }
+    } else {
+        $err = 'Unknown action.';
+    }
+
+    if ($msg !== '' && !save_signups($items)) {
+        $msg = '';
+        $err = 'Could not write signup.json or create its backup (check permissions).';
+    }
+    if ($err === '') {
+        $_SESSION['flash'] = $msg;
+        header('Location: ' . strtok($_SERVER['REQUEST_URI'], '?') . ($sortQuery !== '' ? '?' . $sortQuery : ''));
+        exit;
+    }
+}
+
+if (!empty($_SESSION['flash'])) {
+    $msg = $_SESSION['flash'];
+    unset($_SESSION['flash']);
+}
+$items = load_signups();
+if ($items === false) {
+    $items = [];
+    if ($err === '') {
+        $err = 'Could not read valid signup data from signup.json.';
+    }
+}
+// Sort only the display order; keys remain the original file positions used by edit and delete.
+$order = array_keys($items);
+if ($sort !== 'file') {
+    usort($order, function ($a, $b) use ($items, $sort) {
+        $cmp = strcasecmp(trim((string)($items[$a][$sort] ?? '')), trim((string)($items[$b][$sort] ?? '')));
+        return $cmp !== 0 ? $cmp : $a <=> $b;
+    });
+}
+$editing = isset($_GET['edit']) ? filter_var($_GET['edit'], FILTER_VALIDATE_INT) : false;
+$editItem = ($editing !== false && isset($items[$editing])) ? $items[$editing] : null;
+?>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Signup Admin</title>
+<style>
+body{font-family:system-ui,sans-serif;margin:0;background:#f4f5f7;color:#222}
+header{background:#1f3a5f;color:#fff;padding:12px 20px}
+header h2{margin:0}
+main{max-width:900px;margin:20px auto;padding:0 16px}
+.card{background:#fff;border-radius:6px;padding:14px;margin-bottom:12px;box-shadow:0 1px 3px #0002}
+label{display:block;font-weight:600;margin:8px 0 4px}
+input[type=text],input[type=tel],select{width:100%;box-sizing:border-box;padding:8px;border:1px solid #bbb;border-radius:4px;font:inherit}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+button,.btn{padding:6px 12px;border:0;border-radius:4px;background:#1f3a5f;color:#fff;cursor:pointer;text-decoration:none;font-size:14px;display:inline-block}
+.danger{background:#b3261e}.gray{background:#6b7280}
+.row{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}.row form{margin:0}
+.msg{padding:10px;border-radius:4px;margin-bottom:12px}.ok{background:#d9f2dd}.bad{background:#f8d7da}
+.meta{color:#555;font-size:14px;margin:4px 0}
+</style>
+</head>
+<body>
+<header><h2>Signup Admin</h2></header>
+<main>
+<?php if ($msg): ?><div class="msg ok"><?= h($msg) ?></div><?php endif; ?>
+<?php if ($err): ?><div class="msg bad"><?= h($err) ?></div><?php endif; ?>
+
+<div class="card">
+ <h3 style="margin-top:0"><?= $editItem !== null ? 'Edit signup' : 'Add signup' ?></h3>
+ <form method="post">
+  <input type="hidden" name="csrf" value="<?= h($_SESSION['csrf']) ?>">
+  <input type="hidden" name="action" value="<?= $editItem !== null ? 'update' : 'create' ?>">
+  <input type="hidden" name="sort" value="<?= h($sort) ?>">
+  <?php if ($editItem !== null): ?>
+   <input type="hidden" name="index" value="<?= $editing ?>">
+  <?php endif; ?>
+  <div class="grid">
+   <div>
+    <label>First name</label>
+    <input type="text" name="fname" value="<?= h($editItem['fname'] ?? '') ?>" required>
+   </div>
+   <div>
+    <label>Last name</label>
+    <input type="text" name="lname" value="<?= h($editItem['lname'] ?? '') ?>" required>
+   </div>
+   <div>
+    <label>Department</label>
+    <input type="text" name="department" value="<?= h($editItem['department'] ?? '') ?>">
+   </div>
+   <div>
+    <label>Job title</label>
+    <input type="text" name="jobTitle" value="<?= h($editItem['jobTitle'] ?? '') ?>">
+   </div>
+   <div>
+    <label>Work number</label>
+    <input type="tel" name="wNumber" value="<?= h($editItem['wNumber'] ?? '') ?>">
+   </div>
+   <div>
+    <label>Cell number</label>
+    <input type="tel" name="cellNumber" value="<?= h($editItem['cellNumber'] ?? '') ?>">
+   </div>
+  </div>
+  <div class="row">
+   <button><?= $editItem !== null ? 'Save' : 'Add' ?></button>
+   <?php if ($editItem !== null): ?>
+    <a class="btn gray" href="signupAdmin.php<?= $sortQuery !== '' ? '?' . h($sortQuery) : '' ?>">Cancel</a>
+   <?php endif; ?>
+  </div>
+ </form>
+</div>
+
+<form method="get" class="card">
+ <label for="sort">Arrange by</label>
+ <select id="sort" name="sort" onchange="this.form.submit()">
+  <?php foreach (SORT_OPTIONS as $value => $label): ?>
+   <option value="<?= h($value) ?>" <?= $sort === $value ? 'selected' : '' ?>><?= h($label) ?></option>
+  <?php endforeach; ?>
+ </select>
+ <noscript><div class="row"><button>Apply</button></div></noscript>
+</form>
+
+<?php foreach ($order as $position => $i): $it = $items[$i]; ?>
+ <div class="card">
+  <strong><?= $position + 1 ?>. <?= h(trim(($it['fname'] ?? '') . ' ' . ($it['lname'] ?? ''))) ?></strong>
+  <div class="meta">
+   <?php if (!empty($it['jobTitle'])): ?><?= h($it['jobTitle']) ?><?php endif; ?>
+   <?php if (!empty($it['department'])): ?> &middot; <?= h($it['department']) ?><?php endif; ?>
+  </div>
+  <div class="meta">
+   Work: <?= h(display_phone($it['wNumber'] ?? '')) ?>
+   <br>
+   Cell: <?= h(display_phone($it['cellNumber'] ?? '')) ?>
+  </div>
+  <div class="row">
+   <a class="btn" href="?edit=<?= $i ?><?= $sortQuery !== '' ? '&amp;' . h($sortQuery) : '' ?>">Edit</a>
+   <form method="post" onsubmit="return confirm('Delete this signup?')">
+    <input type="hidden" name="csrf" value="<?= h($_SESSION['csrf']) ?>">
+    <input type="hidden" name="sort" value="<?= h($sort) ?>">
+    <input type="hidden" name="action" value="delete">
+    <input type="hidden" name="index" value="<?= $i ?>">
+    <button class="danger">Delete</button>
+   </form>
+  </div>
+ </div>
+<?php endforeach; ?>
+<?php if (!$items): ?><p>No signups yet.</p><?php endif; ?>
+</main>
+</body>
+</html>
