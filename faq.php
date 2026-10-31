@@ -4,10 +4,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>JCCO PWA</title>
-    <link rel="stylesheet" href="main.css">
+    <link rel="stylesheet" href="assets/style/main.css">
 </head>
 <body>
-
+<?php include 'includes/main-nav.php'; ?>
 <div class="header-container">
     <div class="contact-btn">Contact</div> 
     <div class="schedule-btn">Schedule</div>
@@ -71,6 +71,6 @@
 </div>
 
 
-    <script src="main.js"></script>
+    <script src="assets/js/main.js"></script>
 </body>
 </html>

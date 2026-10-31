@@ -3,10 +3,10 @@ const jccofaqInput = document.getElementById("jccofaqInput");
 const mvfaqList = document.getElementById("mvfaqList");
 const answerContainer = document.getElementById("ans-to-question");
 const faqFiles = {
-    auto: "mvfaq.json",
-    elections: "electionsfaq.json",
-    legal: "legalRecordsfaq.json",
-    other: "otherfaq.json"
+    auto: "data/mvfaq.json",
+    elections: "data/electionsfaq.json",
+    legal: "data/legalRecordsfaq.json",
+    other: "data/otherfaq.json"
 };
 const categoryRadios = document.querySelectorAll('input[name="jcco"]');
 

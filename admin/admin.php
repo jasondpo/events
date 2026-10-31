@@ -3,10 +3,10 @@
 // Set ADMIN_PASSWORD to require HTTP Basic auth (empty = no auth; only do that locally).
 const ADMIN_PASSWORD = '';
 const FILES = [
-    'electionsfaq' => 'Elections FAQ',
-    'mvfaq'        => 'Motor Vehicle FAQ',
-    'legalRecordsfaq' => 'Legal Records FAQ',
-    'otherfaq'     => 'Other FAQ',
+    '../data/electionsfaq' => 'Elections FAQ',
+    '../data/mvfaq'        => 'Motor Vehicle FAQ',
+    '../data/legalRecordsfaq' => 'Legal Records FAQ',
+    '../data/otherfaq'     => 'Other FAQ',
 ];
 
 if (ADMIN_PASSWORD !== '') {

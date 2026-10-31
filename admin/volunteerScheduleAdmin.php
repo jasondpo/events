@@ -2,8 +2,8 @@
 // Volunteer Schedule JSON editor: create, update, delete entries in volunteerSchedule.json.
 // Set ADMIN_PASSWORD to require HTTP Basic auth (empty = no auth; only do that locally).
 const ADMIN_PASSWORD = '';
-const DATA_FILE = __DIR__ . '/volunteerSchedule.json';
-const EVENTS_FILE = __DIR__ . '/upcomingEvents.json';
+const DATA_FILE = __DIR__ . '/../data/volunteerSchedule.json';
+const EVENTS_FILE = __DIR__ . '/../data/upcomingEvents.json';
 
 if (ADMIN_PASSWORD !== '') {
     $pw = $_SERVER['PHP_AUTH_PW'] ?? '';

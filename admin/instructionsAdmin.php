@@ -2,7 +2,7 @@
 // Event instructions JSON editor: create, update, and delete entries in instructions.json.
 // Set ADMIN_PASSWORD to require HTTP Basic auth (empty = no auth; only do that locally).
 const ADMIN_PASSWORD = '';
-const DATA_FILE = __DIR__ . '/instructions.json';
+const DATA_FILE = __DIR__ . '/../data/instructions.json';
 
 if (ADMIN_PASSWORD !== '') {
     $pw = $_SERVER['PHP_AUTH_PW'] ?? '';
@@ -23,7 +23,7 @@ function h($value) {
 }
 
 function load_event_titles() {
-    $raw = file_get_contents(__DIR__ . '/upcomingEvents.json');
+    $raw = file_get_contents(__DIR__ . '/../data/upcomingEvents.json');
     if ($raw === false) {
         return false;
     }

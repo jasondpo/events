@@ -1,12 +1,11 @@
 [
     {
-        "title": "Sample Event",
-        "date": "07-01-2024",
+        "title": "Halloween Party",
+        "date": "",
         "time": "18:00",
+        "website": "Sample Website",
         "location": "Sample Location",
-        "description": "This is a sample event description.",
-        "documentation": "Sample Documentation",
-        "website": "Sample Website"
+        "description": "This is a sample event description."
     },
     {
         "title": "Via Colori",
@@ -31,5 +30,13 @@
         "location": "Fifth Location",
         "description": "This is the Fifth event description.",
         "website": "Fifth Website"
+    },
+    {
+        "title": "Dave Cheppell Show",
+        "date": "2026-11-04",
+        "time": "23:51",
+        "website": "Davechappel.com",
+        "location": "Yum Center",
+        "description": "A legendary comedy show"
     }
 ]

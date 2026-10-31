@@ -1,0 +1,20 @@
+[
+    {
+        "event": "Via Colori",
+        "parking": "Does this still work. Instructions for parking at the event location.",
+        "setup": "Instructions for setting up the event location.",
+        "documents": "Link to necessary documents."
+    },
+    {
+        "event": "Halloween Party",
+        "parking": "Instructions for parking at the event location. Why?",
+        "setup": "Instructions for setting up the event location.",
+        "documents": "Link to necessary documents."
+    },
+    {
+        "event": "Name of the event",
+        "parking": "Instructions for parking at the event location.",
+        "setup": "Instructions for setting up the event location.",
+        "documents": "Link to necessary documents."
+    }
+]

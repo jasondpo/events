@@ -2,7 +2,7 @@
 // Signup JSON editor: create, update, and delete entries in signup.json.
 // Set ADMIN_PASSWORD to require HTTP Basic auth (empty = no auth; only do that locally).
 const ADMIN_PASSWORD = '';
-const DATA_FILE = __DIR__ . '/signup.json';
+const DATA_FILE = __DIR__ . '/../data/signup.json';
 const FIELDS = ['fname', 'lname', 'department', 'jobTitle', 'wNumber', 'cellNumber'];
 const SORT_OPTIONS = [
     'file' => 'Order added',

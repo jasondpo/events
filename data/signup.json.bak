@@ -5,7 +5,9 @@
         "department": "Public Relations",
         "jobTitle": "Webmaster",
         "wNumber": "5025745023",
-        "cellNumber": "8592408508"
+        "cellNumber": "8592408508",
+        "signupDate": "",
+        "notes": ""
     },
     {
         "fname": "Carla",
@@ -13,7 +15,10 @@
         "department": "Deed Room",
         "jobTitle": "Coordinator",
         "wNumber": "8592408504",
-        "cellNumber": "8592408505"
+        "cellNumber": "8592408505",
+        "signupDate": "",
+        "notes": ""
+
     },
     {
         "fname": "John",
@@ -21,6 +26,8 @@
         "department": "Marketing",
         "jobTitle": "Manager",
         "wNumber": "8592408506",
-        "cellNumber": "8592408507"
+        "cellNumber": "8592408507",
+        "signupDate": "",
+        "notes": ""
     }
 ]
