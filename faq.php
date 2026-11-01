@@ -7,7 +7,7 @@
     <link rel="stylesheet" href="assets/style/main.css">
 </head>
 <body>
-<?php include 'includes/main-nav.php'; ?>
+<?php include 'includes/main-nav-client.php'; ?>
 <div class="header-container">
     <div class="contact-btn">Contact</div> 
     <div class="schedule-btn">Schedule</div>

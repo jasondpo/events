@@ -1,3 +1,4 @@
+
 <?php
 // FAQ JSON editor: create, update, delete entries in each whitelisted file.
 // Set ADMIN_PASSWORD to require HTTP Basic auth (empty = no auth; only do that locally).
@@ -154,6 +155,8 @@ $editing = isset($_GET['edit']) ? filter_var($_GET['edit'], FILTER_VALIDATE_INT)
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.snow.css">
 </head>
 <body>
+ <?php include '../includes/main-nav-admin.php'; ?>
+
 <header>
  <h2 style="margin:0 0 8px">FAQ Admin</h2>
  <nav>
