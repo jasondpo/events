@@ -4,6 +4,7 @@
 const ADMIN_PASSWORD = '';
 const DATA_FILE = __DIR__ . '/../data/volunteerSchedule.json';
 const EVENTS_FILE = __DIR__ . '/../data/upcomingEvents.json';
+const SIGNUP_FILE = __DIR__ . '/../data/signup.json';
 
 if (ADMIN_PASSWORD !== '') {
     $pw = $_SERVER['PHP_AUTH_PW'] ?? '';
@@ -21,6 +22,13 @@ if (empty($_SESSION['csrf'])) {
 
 function h($s) { return htmlspecialchars((string)$s, ENT_QUOTES, 'UTF-8'); }
 
+function volunteer_name(array $item) {
+    if (isset($item['first name']) || isset($item['last name'])) {
+        return trim(($item['first name'] ?? '') . ' ' . ($item['last name'] ?? ''));
+    }
+    return (string)($item['name'] ?? '');
+}
+
 // Displays a stored date as M/D/Y regardless of whether it's ISO (Y-m-d) or
 // already month-first (m-d-Y, m/d/Y); leaves unparseable values as-is.
 function display_date($date) {
@@ -34,6 +42,19 @@ function display_date($date) {
         }
     }
     return $date;
+}
+
+function date_has_passed($date) {
+    if ($date === '' || $date === null) {
+        return false;
+    }
+    foreach (['Y-m-d', 'm-d-Y', 'm/d/Y'] as $format) {
+        $d = DateTime::createFromFormat('!' . $format, $date);
+        if ($d && $d->format($format) === $date) {
+            return $d->format('Y-m-d') < (new DateTimeImmutable('today'))->format('Y-m-d');
+        }
+    }
+    return false;
 }
 
 // Displays a stored time as standard (12-hour) time with AM/PM, regardless of
@@ -90,6 +111,28 @@ function load_event_titles() {
     return array_values(array_unique($titles));
 }
 
+function load_signup_names() {
+    $raw = @file_get_contents(SIGNUP_FILE);
+    $data = json_decode($raw === false ? '[]' : ltrim($raw, "\xEF\xBB\xBF"), true);
+    if (!is_array($data)) {
+        return [];
+    }
+    $people = [];
+    foreach ($data as $p) {
+        $f = trim($p['fname'] ?? '');
+        $l = trim($p['lname'] ?? '');
+        if ($f !== '' || $l !== '') {
+            $people[] = [
+                'fname' => $f,
+                'lname' => $l,
+                'department' => trim($p['department'] ?? ''),
+                'cellNumber' => trim($p['cellNumber'] ?? ''),
+            ];
+        }
+    }
+    return $people;
+}
+
 function save_schedule(array $items) {
     $path = DATA_FILE;
     if (is_file($path)) {
@@ -107,7 +150,7 @@ function save_schedule(array $items) {
 }
 
 $msg = $err = '';
-$fields = ['name', 'date', 'number', 'department', 'shift', 'post', 'event'];
+$fields = ['date', 'number', 'department', 'shift', 'post', 'event'];
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!hash_equals($_SESSION['csrf'], $_POST['csrf'] ?? '')) {
@@ -122,10 +165,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     foreach ($fields as $f) {
         $entry[$f] = trim($_POST[$f] ?? '');
     }
+    $firstName = trim($_POST['first_name'] ?? '');
+    $lastName = trim($_POST['last_name'] ?? '');
+    $entry['first name'] = $firstName;
+    $entry['last name'] = $lastName;
 
     if ($action === 'create' || $action === 'update') {
-        if ($entry['name'] === '') {
-            $err = 'Name is required.';
+        if ($firstName === '' || $lastName === '') {
+            $err = 'First and last name are required.';
         } elseif ($action === 'create') {
             $items[] = $entry;
             $msg = 'Entry added.';
@@ -168,7 +215,11 @@ if (!empty($_SESSION['flash'])) {
 $items = load_schedule();
 $editing = isset($_GET['edit']) ? filter_var($_GET['edit'], FILTER_VALIDATE_INT) : false;
 $editItem = ($editing !== false && isset($items[$editing])) ? $items[$editing] : null;
+$editNameParts = $editItem !== null && (isset($editItem['first name']) || isset($editItem['last name']))
+    ? [$editItem['first name'] ?? '', $editItem['last name'] ?? '']
+    : (preg_split('/\s+/', trim($editItem !== null ? volunteer_name($editItem) : ''), 2) ?: []);
 $eventTitles = load_event_titles();
+$signupNames = load_signup_names();
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -177,19 +228,107 @@ $eventTitles = load_event_titles();
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Volunteer Schedule Admin</title>
 <style>
- body{font-family:system-ui,sans-serif;margin:0;background:#f4f5f7;color:#222}
- header{background:#1f3a5f;color:#fff;padding:12px 20px}
- header h2{margin:0}
- main{max-width:900px;margin:20px auto;padding:0 16px}
- .card{background:#fff;border-radius:6px;padding:14px;margin-bottom:12px;box-shadow:0 1px 3px #0002}
- label{display:block;font-weight:600;margin:8px 0 4px}
- input[type=text],input[type=date],input[type=time],select,textarea{width:100%;box-sizing:border-box;padding:8px;border:1px solid #bbb;border-radius:4px;font:inherit}
- .grid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
- button,.btn{padding:6px 12px;border:0;border-radius:4px;background:#1f3a5f;color:#fff;cursor:pointer;text-decoration:none;font-size:14px;display:inline-block}
- .danger{background:#b3261e}.gray{background:#6b7280}
- .row{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}.row form{margin:0}
- .msg{padding:10px;border-radius:4px;margin-bottom:12px}.ok{background:#d9f2dd}.bad{background:#f8d7da}
- .meta{color:#555;font-size:14px;margin:4px 0}
+body{
+    font-family:system-ui,sans-serif;
+    margin:0;
+    background:#f4f5f7;
+    color:#222
+}
+header{
+    background:#1f3a5f;
+    color:#fff;
+    padding:12px 20px
+}
+header h2{
+    margin:0;
+}
+main{
+    max-width:900px;
+    margin:20px auto;
+    padding:0 16px;
+}
+.card{
+    background:#fff;
+    border-radius:6px;
+    padding:14px;
+    margin-bottom:12px;
+    box-shadow:0 1px 3px #0002;
+}
+.card label{
+    display:block;
+    font-weight:600;
+    margin:8px 0 4px;
+}
+.card input[type=text],
+.card input[type=date],
+.card input[type=time],
+.card select,
+.card textarea{
+    width:100%;
+    box-sizing:border-box;
+    padding:8px;
+    border:1px solid #bbb;
+    border-radius:4px;
+    font:inherit;
+}
+.grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:0 12px;
+}
+button,.btn{
+    padding:6px 12px;
+    border:0;
+    border-radius:4px;
+    background:#1f3a5f;
+    color:#fff;
+    cursor:pointer;
+    text-decoration:none;
+    font-size:14px;
+    display:inline-block;
+}
+.danger{
+    background:#b3261e;
+}
+.gray{
+    background:#6b7280;
+}
+.row{
+    display:flex;
+    gap:6px;
+    flex-wrap:wrap;
+    margin-top:10px;
+}
+.row form{
+    margin:0;
+}
+.msg{
+    padding:10px;
+    border-radius:4px;
+    margin-bottom:12px;
+}
+.ok{
+    background:#d9f2dd;
+}
+.bad{
+    background:#f8d7da;
+}
+.meta{
+    color:#555;
+    font-size:14px;
+    margin:4px 0;
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+    gap:12px;
+}
+.saved-info{
+    flex:1}
+.event-passed{
+    color:#b3261e;
+    font-weight:600;
+    white-space:nowrap;
+}
 </style>
 </head>
 <body>
@@ -201,15 +340,30 @@ $eventTitles = load_event_titles();
 <?php if ($err): ?><div class="msg bad"><?= h($err) ?></div><?php endif; ?>
 
 <div class="card">
- <h3 style="margin-top:0"><?= $editItem !== null ? 'Edit volunteer entry' : 'Add new volunteer entry' ?></h3>
+ <h3 style="margin-top:0"><?= $editItem !== null ? 'Edit volunteer entry' : 'Add new volunteer or use existing volunteer' ?></h3>
  <form method="post">
   <input type="hidden" name="csrf" value="<?= h($_SESSION['csrf']) ?>">
   <input type="hidden" name="action" value="<?= $editItem !== null ? 'update' : 'create' ?>">
   <?php if ($editItem !== null): ?>
    <input type="hidden" name="index" value="<?= $editing ?>">
   <?php endif; ?>
-  <label>Name</label>
-  <input type="text" name="name" value="<?= h($editItem['name'] ?? '') ?>" required>
+  <label>Select</label>
+  <select id="signupSelect">
+   <option value="">-- Select a person --</option>
+   <?php foreach ($signupNames as $p): ?>
+    <option data-fname="<?= h($p['fname']) ?>" data-lname="<?= h($p['lname']) ?>" data-department="<?= h($p['department']) ?>" data-cell="<?= h($p['cellNumber']) ?>"><?= h(trim($p['fname'] . ' ' . $p['lname'])) ?></option>
+   <?php endforeach; ?>
+  </select>
+  <div class="grid">
+   <div>
+    <label>First Name</label>
+    <input type="text" name="first_name" value="<?= h($editNameParts[0] ?? '') ?>" required>
+   </div>
+   <div>
+    <label>Last Name</label>
+    <input type="text" name="last_name" value="<?= h($editNameParts[1] ?? '') ?>" required>
+   </div>
+  </div>
   <div class="grid">
    <div>
     <label>Start Date</label>
@@ -253,13 +407,16 @@ $eventTitles = load_event_titles();
 
 <?php foreach ($items as $i => $it): ?>
  <div class="card">
-  <strong><?= $i + 1 ?>. <?= h($it['name'] ?? '') ?></strong>
+  <strong><?= $i + 1 ?>. <?= h(volunteer_name($it)) ?></strong>
   <div class="meta">
-   <?= h(display_date($it['date'] ?? '')) ?><?= !empty($it['post']) ? ' at ' . h(display_time($it['post'])) : '' ?>
-   <?php if (!empty($it['department'])): ?> &middot; <?= h($it['department']) ?><?php endif; ?>
-   <?php if (!empty($it['shift'])): ?> &middot; Shift: <?= h($it['shift']) ?><?php endif; ?>
-   <?php if (!empty($it['event'])): ?> &middot; <?= h($it['event']) ?><?php endif; ?>
-   <?php if (!empty($it['number'])): ?> &middot; <?= h(display_phone($it['number'])) ?><?php endif; ?>
+   <span class="saved-info">
+    <?= h(display_date($it['date'] ?? '')) ?><?= !empty($it['post']) ? ' at ' . h(display_time($it['post'])) : '' ?>
+    <?php if (!empty($it['department'])): ?> &middot; <?= h($it['department']) ?><?php endif; ?>
+    <?php if (!empty($it['shift'])): ?> &middot; Shift: <?= h($it['shift']) ?><?php endif; ?>
+    <?php if (!empty($it['event'])): ?> &middot; <?= h($it['event']) ?><?php endif; ?>
+    <?php if (!empty($it['number'])): ?> &middot; <?= h(display_phone($it['number'])) ?><?php endif; ?>
+   </span>
+   <?php if (date_has_passed($it['date'] ?? '')): ?><span class="event-passed">Event has passed</span><?php endif; ?>
   </div>
   <div class="row">
    <a class="btn" href="?edit=<?= $i ?>">Edit</a>
@@ -283,5 +440,15 @@ $eventTitles = load_event_titles();
 <?php endforeach; ?>
 <?php if (!$items): ?><p>No entries yet.</p><?php endif; ?>
 </main>
+<script>
+document.getElementById('signupSelect').addEventListener('change', function () {
+ var o = this.selectedOptions[0];
+ if (!o) return;
+ document.querySelector('[name=first_name]').value = o.dataset.fname || '';
+ document.querySelector('[name=last_name]').value = o.dataset.lname || '';
+ document.querySelector('[name=department]').value = o.dataset.department || '';
+ document.querySelector('[name=number]').value = o.dataset.cell || '';
+});
+</script>
 </body>
 </html>

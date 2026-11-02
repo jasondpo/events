@@ -1,6 +1,7 @@
 [
     {
-        "name": "Johnathan Deaner",
+        "first name": "Johnathan",
+        "last name": "Deaner",
         "date": "2026-11-11",
         "number": "123-456-7890",
         "department": "Volunteer Department",
@@ -9,7 +10,8 @@
         "event": "Volunteer Role"
     },
     {
-        "name": "Jane Smith",
+        "first name": "Jane",
+        "last name": "Smith",
         "date": "07-02-2024",
         "number": "987-654-3210",
         "department": "Volunteer Department",
@@ -18,7 +20,8 @@
         "event": "Volunteer Role"
     },
     {
-        "name": "Alice Johnson",
+        "first name": "Alice",
+        "last name": "Johnson",
         "date": "07-03-2024",
         "number": "555-123-4567",
         "department": "Volunteer Department",
@@ -27,7 +30,8 @@
         "event": "Volunteer Role"
     },
     {
-        "name": "Bob Brown",
+        "first name": "Bob",
+        "last name": "Brown",
         "date": "07-04-2024",
         "number": "444-555-6666",
         "department": "Volunteer Department",
@@ -36,7 +40,8 @@
         "event": "Volunteer Role"
     },
     {
-        "name": "Charlie Davis",
+        "first name": "Charlie",
+        "last name": "Davis",
         "date": "07-05-2024",
         "number": "333-444-5555",
         "department": "Volunteer Department",
@@ -45,7 +50,8 @@
         "event": "Volunteer Role"
     },
     {
-        "name": "Jason Dobbins",
+        "first name": "Jason",
+        "last name": "Dobbins",
         "date": "2026-10-23",
         "number": "8592408504",
         "department": "Public Relations",
@@ -54,7 +60,8 @@
         "event": "Via Colori"
     },
     {
-        "name": "David Curtis",
+        "first name": "David",
+        "last name": "Curtis",
         "date": "2026-10-20",
         "number": "8592408509",
         "department": "Public Relations",
@@ -63,7 +70,8 @@
         "event": "Third Event"
     },
     {
-        "name": "Carla Ewing",
+        "first name": "Carla",
+        "last name": "Ewing",
         "date": "2026-11-04",
         "number": "8592408504",
         "department": "Deed Room",
