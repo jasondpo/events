@@ -273,7 +273,7 @@ button,.btn{
   <?php if ($editItem !== null): ?>
    <input type="hidden" name="index" value="<?= $editing ?>">
   <?php endif; ?>
-  <label>Event</label>
+  <label>Select an Event to pend instructions to</label>
   <select name="event" required>
    <option value="">-- Select an event --</option>
    <?php foreach ($eventTitles as $title): ?>

@@ -1,43 +1,52 @@
 [
     {
-        "title": "Sample Event",
-        "date": "07-01-2024",
-        "time": "18:00",
+        "id": "001",
+        "title": "Halloween Party",
+        "date": "10-31-2024",
+        "time": "All Day",
+        "website": "Sample Website",
         "location": "Sample Location",
         "description": "This is a sample event description.",
-        "documentation": "Sample Documentation",
-        "website": "Sample Website"
+        "eventImage": "../downloads/default-bkg.png"
     },
     {
+        "id": "002",
         "title": "Via Colori",
         "date": "07-15-2024",
-        "time": "20:00",
+        "time": "All Weekend",
         "location": "Another Location",
         "description": "This is another event description.",
-        "website": "Another Website"
+        "website": "Another Website",
+        "eventImage": "../downloads/default-bkg.png"
     },
     {
+        "id": "003",
         "title": "Third Event",
         "date": "07-15-2024",
-        "time": "20:00",
+        "time": "All Day",
         "location": "Third Location",
         "description": "This is the third event description.",
-        "website": "Third Website"
+        "website": "Third Website",
+        "eventImage": "../downloads/default-bkg.png"
     },
     {
-        "title": "Fifth Event",
-        "date": "07-20-2024",
-        "time": "19:00",
-        "location": "Fifth Location",
-        "description": "This is the Fifth event description.",
-        "website": "Fifth Website"
-    },
-    {
+        "id": "005",
         "title": "Dave Cheppell Show",
         "date": "2026-11-04",
-        "time": "23:51",
+        "time": "All Weekend",
         "website": "Davechappel.com",
         "location": "Yum Center",
-        "description": "A legendary comedy show"
+        "description": "A legendary comedy show",
+        "eventImage": "../downloads/default-bkg.png"
+    },
+    {
+        "title": "Erica Day",
+        "date": "2026-11-25",
+        "time": "All day",
+        "website": "www.erica.com",
+        "location": "Lauren's house",
+        "description": "Somewhere",
+        "id": "006",
+        "eventImage": "../downloads/006.jpg"
     }
 ]

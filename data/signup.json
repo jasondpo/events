@@ -26,5 +26,15 @@
         "cellNumber": "8592408507",
         "signupDate": "",
         "notes": ""
+    },
+    {
+        "fname": "David",
+        "lname": "Curtis",
+        "department": "West Branch",
+        "jobTitle": "Web Administrator",
+        "wNumber": "5025745023",
+        "cellNumber": "8592408508",
+        "signupDate": "2026-11-21 20:20:37",
+        "notes": ""
     }
 ]

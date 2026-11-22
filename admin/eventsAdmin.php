@@ -3,6 +3,9 @@
 // Set ADMIN_PASSWORD to require HTTP Basic auth (empty = no auth; only do that locally).
 const ADMIN_PASSWORD = '';
 const DATA_FILE = __DIR__ . '/../data/upcomingEvents.json';
+const UPLOAD_DIR = __DIR__ . '/../downloads';
+const MAX_IMAGE_BYTES = 1 * 1024 * 1024; // 1MB
+const ALLOWED_IMAGE_TYPES = ['jpg', 'jpeg', 'png', 'webp'];
 
 if (ADMIN_PASSWORD !== '') {
     $pw = $_SERVER['PHP_AUTH_PW'] ?? '';
@@ -58,6 +61,60 @@ function save_events(array $items) {
     return rename($tmp, $path);
 }
 
+function handle_image_upload($eventId) {
+    if (!isset($_FILES['event_image']) || $_FILES['event_image']['error'] === UPLOAD_ERR_NO_FILE) {
+        return null;
+    }
+
+    $file = $_FILES['event_image'];
+    $err = $file['error'];
+
+    if ($err === UPLOAD_ERR_INI_SIZE || $err === UPLOAD_ERR_FORM_SIZE || (int)$file['size'] > MAX_IMAGE_BYTES) {
+        return 'Image exceeds the 1MB limit.';
+    }
+
+    if ($err !== UPLOAD_ERR_OK || !is_uploaded_file($file['tmp_name'])) {
+        return 'Image upload failed.';
+    }
+
+    $ext = strtolower(pathinfo($file['name'], PATHINFO_EXTENSION));
+    if (!in_array($ext, ALLOWED_IMAGE_TYPES, true)) {
+        return 'Only .jpg, .jpeg, .png, and .webp images are allowed.';
+    }
+
+    $mime = (new finfo(FILEINFO_MIME_TYPE))->file($file['tmp_name']);
+    $allowed_mimes = [
+        'jpg' => ['image/jpeg'],
+        'jpeg' => ['image/jpeg'],
+        'png' => ['image/png'],
+        'webp' => ['image/webp']
+    ];
+    if (!isset($allowed_mimes[$ext]) || !in_array($mime, $allowed_mimes[$ext], true)) {
+        return 'File content does not match its extension.';
+    }
+
+    if (!is_dir(UPLOAD_DIR) && !mkdir(UPLOAD_DIR, 0755, true)) {
+        return 'Could not create downloads directory.';
+    }
+
+    // Prepend event ID to filename
+    $filename = $eventId . '.' . $ext;
+    $filepath = UPLOAD_DIR . '/' . $filename;
+
+    // Remove any existing image for this event
+    foreach (glob(UPLOAD_DIR . '/' . $eventId . '.*') as $oldFile) {
+        if (is_file($oldFile)) {
+            unlink($oldFile);
+        }
+    }
+
+    if (!move_uploaded_file($file['tmp_name'], $filepath)) {
+        return 'Could not save image file.';
+    }
+
+    return '../downloads/' . $filename;
+}
+
 $msg = $err = '';
 $fields = ['title', 'date', 'time', 'website', 'location', 'description'];
 
@@ -80,15 +137,49 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $event['time'] = 'All weekend';
     }
 
-    if ($action === 'create' || $action === 'update') {
+    if ($action === 'create') {
+        // For new events, generate ID and set default eventImage
         if ($event['title'] === '') {
             $err = 'Title is required.';
-        } elseif ($action === 'create') {
-            $items[] = $event;
-            $msg = 'Event added.';
+        } else {
+            $ids = array_map(fn($e) => (int)($e['id'] ?? 0), $items);
+            $newId = (count($ids) > 0 ? max($ids) : 0) + 1;
+            $event['id'] = str_pad((string)$newId, 3, '0', STR_PAD_LEFT);
+            $event['eventImage'] = '../downloads/default-bkg.png';
+
+            // Handle image upload if provided
+            $imageUploadResult = handle_image_upload($event['id']);
+            if (is_string($imageUploadResult) && strpos($imageUploadResult, 'Error') !== false) {
+                $err = $imageUploadResult;
+            } elseif ($imageUploadResult !== null) {
+                $event['eventImage'] = $imageUploadResult;
+            }
+
+            if (!$err) {
+                $items[] = $event;
+                $msg = 'Event added.';
+            }
+        }
+    } elseif ($action === 'update') {
+        // For existing events, preserve ID and handle image upload
+        if ($event['title'] === '') {
+            $err = 'Title is required.';
         } elseif ($idx !== false && isset($items[$idx])) {
-            $items[$idx] = $event;
-            $msg = 'Event updated.';
+            $event['id'] = $items[$idx]['id'];
+            $event['eventImage'] = $items[$idx]['eventImage'] ?? '../downloads/default-bkg.png';
+
+            // Handle image upload if provided
+            $imageUploadResult = handle_image_upload($event['id']);
+            if (is_string($imageUploadResult) && strpos($imageUploadResult, 'Error') !== false) {
+                $err = $imageUploadResult;
+            } elseif ($imageUploadResult !== null) {
+                $event['eventImage'] = $imageUploadResult;
+            }
+
+            if (!$err) {
+                $items[$idx] = $event;
+                $msg = 'Event updated.';
+            }
         } else {
             $err = 'Event not found.';
         }
@@ -164,7 +255,7 @@ label{
     font-weight:600;
     margin:8px 0 4px;
 }
-input[type=text],input[type=date],input[type=time],textarea{
+input[type=text],input[type=date],input[type=time],input[type=file],textarea{
     width:100%;
     box-sizing:border-box;
     padding:8px;
@@ -237,6 +328,20 @@ textarea{
     color:#444;
     margin-top:6px;
 }
+.image-preview {
+    margin-top: 8px;
+    max-width: 200px;
+}
+.image-preview img {
+    max-width: 100%;
+    height: auto;
+    border-radius: 4px;
+}
+.upload-hint {
+    font-size: 13px;
+    color: #666;
+    margin-top: 4px;
+}
 </style>
 </head>
 <body>
@@ -250,9 +355,10 @@ textarea{
 
 <div class="card">
  <h3 style="margin-top:0"><?= $editItem !== null ? 'Edit event' : 'Add new event' ?></h3>
- <form method="post">
+ <form method="post" enctype="multipart/form-data">
   <input type="hidden" name="csrf" value="<?= h($_SESSION['csrf']) ?>">
   <input type="hidden" name="action" value="<?= $editItem !== null ? 'update' : 'create' ?>">
+  <input type="hidden" name="MAX_FILE_SIZE" value="<?= MAX_IMAGE_BYTES ?>">
   <?php if ($editItem !== null): ?>
    <input type="hidden" name="index" value="<?= $editing ?>">
   <?php endif; ?>
@@ -291,6 +397,16 @@ textarea{
   <label>Website</label>
   <input type="text" name="website" value="<?= h($editItem['website'] ?? '') ?>">
 
+  <label>Event Image</label>
+  <input type="file" name="event_image" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp">
+  <div class="upload-hint">Accepted formats: .jpg, .jpeg, .png, .webp. Max 1MB. File will be named with event ID.</div>
+  <?php if ($editItem !== null && !empty($editItem['eventImage'])): ?>
+   <div class="image-preview">
+    <strong>Current image:</strong>
+    <img src="<?= h($editItem['eventImage']) ?>" alt="Event image">
+   </div>
+  <?php endif; ?>
+
   <div class="row">
    <button><?= $editItem !== null ? 'Save' : 'Add' ?></button>
    <?php if ($editItem !== null): ?>
@@ -313,6 +429,7 @@ textarea{
    Website: <?php if (!empty($it['website'])): ?> <?= h($it['website']) ?><?php endif; ?>
   </div>
   <?php if (!empty($it['description'])): ?><div class="desc"><?= h($it['description']) ?></div><?php endif; ?>
+  <?php if (!empty($it['eventImage'])): ?><div class="image-preview"><img src="<?= h($it['eventImage']) ?>" alt="Event image"></div><?php endif; ?>
   <div class="row">
    <a class="btn" href="?edit=<?= $i ?>">Edit</a>
    <?php foreach (['up' => '&uarr;', 'down' => '&darr;'] as $dir => $sym): ?>
@@ -344,6 +461,28 @@ document.querySelectorAll('input[name="time_option"]').forEach(option => {
             eventTime.value = '';
         }
     });
+});
+
+// Client-side file validation
+document.querySelector('input[name="event_image"]')?.addEventListener('change', function(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    const maxSize = <?= MAX_IMAGE_BYTES ?>;
+    const allowedExts = ['jpg', 'jpeg', 'png', 'webp'];
+    const fileExt = file.name.split('.').pop().toLowerCase();
+
+    if (file.size > maxSize) {
+        alert('File exceeds 1MB limit.');
+        e.target.value = '';
+        return;
+    }
+
+    if (!allowedExts.includes(fileExt)) {
+        alert('Only .jpg, .jpeg, .png, and .webp files are allowed.');
+        e.target.value = '';
+        return;
+    }
 });
 </script>
 </body>

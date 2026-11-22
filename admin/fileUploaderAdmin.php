@@ -2,7 +2,7 @@
 // File uploader: accepts .pdf, .jpg, .jpeg, .png up to 8MB into ../downloads.
 // Set ADMIN_PASSWORD to require HTTP Basic auth (empty = no auth; only do that locally).
 const ADMIN_PASSWORD = '';
-const MAX_BYTES = 8 * 1024 * 1024;
+const MAX_BYTES = 4 * 1024 * 1024;
 const UPLOAD_DIR = __DIR__ . '/../downloads';
 const ALLOWED = [
     'pdf'  => ['application/pdf'],
@@ -57,7 +57,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
             $label = h($orig);
             if ($err === UPLOAD_ERR_INI_SIZE || $err === UPLOAD_ERR_FORM_SIZE || (int)$f['size'][$i] > MAX_BYTES) {
-                $errors[] = "$label: exceeds the 8MB limit.";
+                $errors[] = "$label: exceeds the 4MB limit.";
                 continue;
             }
             if ($err !== UPLOAD_ERR_OK || !is_uploaded_file($f['tmp_name'][$i])) {
@@ -163,7 +163,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     </select>
   </p>
   <p><input type="file" name="files[]" id="files" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" multiple required></p>
-  <p><small>Allowed: .pdf, .jpg, .jpeg, .png. Max 8MB per file. Saved to the images folder.</small></p>
+  <p><small>Allowed: .pdf, .jpg, .jpeg, .png. Max 4MB per file. Saved to the images folder.</small></p>
   <button type="submit">Upload</button>
 </form>
 </main>
@@ -171,7 +171,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 document.getElementById('f').addEventListener('submit', function (e) {
   for (const file of document.getElementById('files').files) {
     if (file.size > <?= MAX_BYTES ?>) {
-      alert(file.name + ' exceeds the 8MB limit.');
+      alert(file.name + ' exceeds the 4MB limit.');
       e.preventDefault();
       return;
     }
