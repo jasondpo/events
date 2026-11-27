@@ -331,11 +331,12 @@ button,.btn{
 }
 </style>
 </head>
-<body>
+<body class="admin-volunteer-page">
 <header>
  <h2>Volunteer Schedule Admin</h2>
 </header>
 <main>
+<?php include '../includes/main-nav-admin.php'; ?> 
 <?php if ($msg): ?><div class="msg ok"><?= h($msg) ?></div><?php endif; ?>
 <?php if ($err): ?><div class="msg bad"><?= h($err) ?></div><?php endif; ?>
 

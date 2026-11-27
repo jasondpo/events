@@ -165,6 +165,7 @@ if ($eventTitles === false && $err === '') {
 $editing = isset($_GET['edit']) ? filter_var($_GET['edit'], FILTER_VALIDATE_INT) : false;
 $editItem = ($editing !== false && isset($items[$editing])) ? $items[$editing] : null;
 ?>
+<?php include '../includes/main-nav-admin.php'; ?> 
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -259,7 +260,8 @@ button,.btn{
 }
 </style>
 </head>
-<body>
+<body class="admin-instructions-page">
+<?php include '../includes/main-nav-admin.php'; ?> 
 <header><h2>Event Instructions Admin</h2></header>
 <main>
 <?php if ($msg): ?><div class="msg ok"><?= h($msg) ?></div><?php endif; ?>

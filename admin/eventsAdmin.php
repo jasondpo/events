@@ -344,10 +344,10 @@ textarea{
 }
 </style>
 </head>
-<body>
+<body class="admin-events-page">
+<?php include '../includes/main-nav-admin.php'; ?> 
 <header>
- <h2>Upcoming Events Admin</h2>
- <a href="instructionsAdmin.php" style="color:#fff">Event Instructions Admin</a>
+ <h2 style="margin:0 0 8px">Upcoming Events Admin</h2>
 </header>
 <main>
 <?php if ($msg): ?><div class="msg ok"><?= h($msg) ?></div><?php endif; ?>

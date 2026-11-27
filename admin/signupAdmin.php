@@ -258,7 +258,8 @@ button,.btn{
 }
 </style>
 </head>
-<body>
+<body class="admin-signup-page">
+<?php include '../includes/main-nav-admin.php'; ?> 
 <header><h2>Signup Admin</h2></header>
 <main>
 <?php if ($msg): ?><div class="msg ok"><?= h($msg) ?></div><?php endif; ?>

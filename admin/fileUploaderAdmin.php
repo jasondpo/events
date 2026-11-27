@@ -145,7 +145,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 </style>
 </head>
-<body>
+<body class="admin-file-uploader-page">
+<?php include '../includes/main-nav-admin.php'; ?> 
 <header><h2>File Uploader</h2></header>
 <main>
 <?php foreach ($messages as $m): ?><div class="card ok"><?= $m ?></div><?php endforeach; ?>
