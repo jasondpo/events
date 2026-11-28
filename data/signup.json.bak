@@ -3,11 +3,10 @@
         "fname": "Jason",
         "lname": "Dobbins",
         "department": "Public Relations",
-        "jobTitle": "Webmaster",
+        "jobTitle": "Web Administrator",
         "wNumber": "5025745023",
         "cellNumber": "8592408508",
-        "signupDate": "",
-        "notes": ""
+        "notes": "Will the notes save?"
     },
     {
         "fname": "Carla",
@@ -16,9 +15,8 @@
         "jobTitle": "Coordinator",
         "wNumber": "8592408504",
         "cellNumber": "8592408505",
-        "signupDate": "",
+        "signupDate": "2026-11-21 20:20:36",
         "notes": ""
-
     },
     {
         "fname": "John",
@@ -27,7 +25,17 @@
         "jobTitle": "Manager",
         "wNumber": "8592408506",
         "cellNumber": "8592408507",
-        "signupDate": "",
+        "signupDate": "2026-11-21 20:20:35",
+        "notes": ""
+    },
+    {
+        "fname": "David",
+        "lname": "Curtis",
+        "department": "West Branch",
+        "jobTitle": "Web Administrator",
+        "wNumber": "5025745023",
+        "cellNumber": "8592408508",
+        "signupDate": "2026-11-21 20:20:34",
         "notes": ""
     }
 ]

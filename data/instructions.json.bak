@@ -7,7 +7,7 @@
     },
     {
         "event": "Halloween Party",
-        "parking": "Instructions for parking at the event location.",
+        "parking": "Instructions for parking at the event location. Why?",
         "setup": "Instructions for setting up the event location.",
         "documents": "Link to necessary documents."
     },
@@ -16,5 +16,11 @@
         "parking": "Instructions for parking at the event location.",
         "setup": "Instructions for setting up the event location.",
         "documents": "Link to necessary documents."
+    },
+    {
+        "event": "Erica Day",
+        "parking": "Park in front of her house.",
+        "setup": "Say hello.",
+        "documents": ""
     }
 ]

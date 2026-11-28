@@ -78,5 +78,15 @@
         "shift": "First",
         "post": "14:55",
         "event": "Dave Cheppell Show"
+    },
+    {
+        "date": "2026-11-28",
+        "number": "8592408508",
+        "department": "Public Relations",
+        "shift": "Second",
+        "post": "10:34",
+        "event": "Christmas Party",
+        "first name": "Jason",
+        "last name": "Dobbins"
     }
 ]

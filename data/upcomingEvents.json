@@ -5,7 +5,7 @@
         "date": "10-31-2024",
         "time": "All Day",
         "website": "Sample Website",
-        "location": "Sample Location",
+        "address": "Sample address",
         "description": "This is a sample event description.",
         "eventImage": "../downloads/default-bkg.png"
     },
@@ -14,7 +14,7 @@
         "title": "Via Colori",
         "date": "07-15-2024",
         "time": "All Weekend",
-        "location": "Another Location",
+        "address": "Another address",
         "description": "This is another event description.",
         "website": "Another Website",
         "eventImage": "../downloads/default-bkg.png"
@@ -25,7 +25,7 @@
         "date": "2026-11-04",
         "time": "All Weekend",
         "website": "Davechappel.com",
-        "location": "Yum Center",
+        "address": "Yum Center",
         "description": "A legendary comedy show",
         "eventImage": "../downloads/default-bkg.png"
     },
@@ -34,9 +34,19 @@
         "date": "2026-11-25",
         "time": "All day",
         "website": "www.erica.com",
-        "location": "Lauren's house",
+        "address": "Lauren's house",
         "description": "Somewhere",
         "id": "006",
         "eventImage": "../downloads/006.jpg"
+    },
+    {
+        "title": "Christmas Party",
+        "date": "2026-12-25",
+        "time": "All day",
+        "website": "https://www.dupontmanual.com/",
+        "address": "123 West Lee Street",
+        "description": "This is for the kids at duPont Manual High School.",
+        "id": "007",
+        "eventImage": "../downloads/007.png"
     }
 ]

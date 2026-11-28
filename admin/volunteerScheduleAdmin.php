@@ -271,6 +271,12 @@ main{
     border-radius:4px;
     font:inherit;
 }
+.card input[readonly]{
+    background-color:#f0f0f0;
+    color:#666;
+    pointer-events:none;
+    cursor:default;
+}
 .grid{
     display:grid;
     grid-template-columns:1fr 1fr;
@@ -341,14 +347,14 @@ button,.btn{
 <?php if ($err): ?><div class="msg bad"><?= h($err) ?></div><?php endif; ?>
 
 <div class="card">
- <h3 style="margin-top:0"><?= $editItem !== null ? 'Edit volunteer entry' : 'Add new volunteer or use existing volunteer' ?></h3>
+ <h3 style="margin-top:0"><?= $editItem !== null ? 'Edit volunteer entry' : 'Add volunteer' ?></h3>
  <form method="post">
   <input type="hidden" name="csrf" value="<?= h($_SESSION['csrf']) ?>">
   <input type="hidden" name="action" value="<?= $editItem !== null ? 'update' : 'create' ?>">
   <?php if ($editItem !== null): ?>
    <input type="hidden" name="index" value="<?= $editing ?>">
   <?php endif; ?>
-  <label>Select</label>
+  <label>Select a Volunteer</label>
   <select id="signupSelect">
    <option value="">-- Select a person --</option>
    <?php foreach ($signupNames as $p): ?>
@@ -358,11 +364,11 @@ button,.btn{
   <div class="grid">
    <div>
     <label>First Name</label>
-    <input type="text" name="first_name" value="<?= h($editNameParts[0] ?? '') ?>" required>
+    <input type="text" name="first_name" value="<?= h($editNameParts[0] ?? '') ?>" readonly>
    </div>
    <div>
     <label>Last Name</label>
-    <input type="text" name="last_name" value="<?= h($editNameParts[1] ?? '') ?>" required>
+    <input type="text" name="last_name" value="<?= h($editNameParts[1] ?? '') ?>" readonly>
    </div>
   </div>
   <div class="grid">
@@ -375,10 +381,10 @@ button,.btn{
     <input type="time" name="post" value="<?= h($editItem['post'] ?? '') ?>">
    </div>
   </div>
-  <label>Phone Number</label>
-  <input type="text" name="number" value="<?= h($editItem['number'] ?? '') ?>">
+  <label>Cell Number</label>
+  <input type="text" name="number" value="<?= h($editItem['number'] ?? '') ?>" readonly>
   <label>Department</label>
-  <input type="text" name="department" value="<?= h($editItem['department'] ?? '') ?>">
+  <input type="text" name="department" value="<?= h($editItem['department'] ?? '') ?>" readonly>
   <label>Shift</label>
   <select name="shift">
    <?php $shiftVal = $editItem['shift'] ?? ''; ?>

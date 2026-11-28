@@ -5,7 +5,8 @@
         "department": "Public Relations",
         "jobTitle": "Web Administrator",
         "wNumber": "5025745023",
-        "cellNumber": "8592408508"
+        "cellNumber": "8592408508",
+        "notes": "Will the notes save?"
     },
     {
         "fname": "Carla",
@@ -14,17 +15,7 @@
         "jobTitle": "Coordinator",
         "wNumber": "8592408504",
         "cellNumber": "8592408505",
-        "signupDate": "",
-        "notes": ""
-    },
-    {
-        "fname": "John",
-        "lname": "Doe",
-        "department": "Marketing",
-        "jobTitle": "Manager",
-        "wNumber": "8592408506",
-        "cellNumber": "8592408507",
-        "signupDate": "",
+        "signupDate": "2026-11-21 20:20:36",
         "notes": ""
     },
     {
@@ -34,7 +25,17 @@
         "jobTitle": "Web Administrator",
         "wNumber": "5025745023",
         "cellNumber": "8592408508",
-        "signupDate": "2026-11-21 20:20:37",
+        "signupDate": "2026-11-21 20:20:34",
+        "notes": ""
+    },
+    {
+        "fname": "Lisa",
+        "lname": "Logsdon",
+        "department": "Human Resources",
+        "jobTitle": "Manager",
+        "wNumber": "5025745023",
+        "cellNumber": "8592408508",
+        "signupDate": "2026-11-27 19:12:43",
         "notes": ""
     }
 ]

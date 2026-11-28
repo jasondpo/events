@@ -3,9 +3,11 @@
 // Set ADMIN_PASSWORD to require HTTP Basic auth (empty = no auth; only do that locally).
 const ADMIN_PASSWORD = '';
 const DATA_FILE = __DIR__ . '/../data/signup.json';
-const FIELDS = ['fname', 'lname', 'department', 'jobTitle', 'wNumber', 'cellNumber'];
+const FIELDS = ['fname', 'lname', 'department', 'jobTitle', 'wNumber', 'cellNumber', 'notes'];
 const SORT_OPTIONS = [
-    'file' => 'Order added',
+    'file' => 'Signup date',
+    'fname' => 'Arrange by first name',
+    'lname' => 'Arrange by last name',
     'jobTitle' => 'Job title',
     'department' => 'Department name',
 ];
@@ -201,7 +203,7 @@ label{
     font-weight:600;
     margin:8px 0 4px;
 }
-input[type=text],input[type=tel],select{
+input[type=text],input[type=tel],select,textarea{
     width:100%;
     box-sizing:border-box;
     padding:8px;
@@ -256,6 +258,22 @@ button,.btn{
     font-size:14px;
     margin:4px 0;
 }
+.form-toggle-btn{
+    padding:6px 12px;
+    border:0;
+    border-radius:4px;
+    background:#1f3a5f;
+    color:#fff;
+    cursor:pointer;
+    font-size:14px;
+    margin-bottom:12px;
+}
+#add-signup-form{
+    display:none;
+}
+#add-signup-form.visible{
+    display:block;
+}
 </style>
 </head>
 <body class="admin-signup-page">
@@ -265,8 +283,10 @@ button,.btn{
 <?php if ($msg): ?><div class="msg ok"><?= h($msg) ?></div><?php endif; ?>
 <?php if ($err): ?><div class="msg bad"><?= h($err) ?></div><?php endif; ?>
 
-<div class="card">
- <h3 style="margin-top:0"><?= $editItem !== null ? 'Edit signup' : 'Add signup' ?></h3>
+<button class="form-toggle-btn" onclick="document.getElementById('add-signup-form').classList.toggle('visible'); this.textContent = document.getElementById('add-signup-form').classList.contains('visible') ? 'Hide form' : 'Add signup'">Add signup</button>
+
+<div class="card" id="add-signup-form" <?= $editItem !== null ? 'class="visible"' : '' ?>>
+ <h3 style="margin-top:0">Add signup</h3>
  <form method="post">
   <input type="hidden" name="csrf" value="<?= h($_SESSION['csrf']) ?>">
   <input type="hidden" name="action" value="<?= $editItem !== null ? 'update' : 'create' ?>">
@@ -285,7 +305,29 @@ button,.btn{
    </div>
    <div>
     <label>Department</label>
-    <input type="text" name="department" value="<?= h($editItem['department'] ?? '') ?>">
+    <select name="department">
+     <option value="">-- Select a Department --</option>
+     <option value="Deed Room" <?= ($editItem['department'] ?? '') === 'Deed Room' ? 'selected' : '' ?>>Deed Room</option>
+     <option value="Legal Records" <?= ($editItem['department'] ?? '') === 'Legal Records' ? 'selected' : '' ?>>Legal Records</option>
+     <option value="Finance" <?= ($editItem['department'] ?? '') === 'Finance' ? 'selected' : '' ?>>Finance</option>
+     <option value="Human Resources" <?= ($editItem['department'] ?? '') === 'Human Resources' ? 'selected' : '' ?>>Human Resources</option>
+     <option value="IT" <?= ($editItem['department'] ?? '') === 'IT' ? 'selected' : '' ?>>IT</option>
+     <option value="Warehouse" <?= ($editItem['department'] ?? '') === 'Warehouse' ? 'selected' : '' ?>>Warehouse</option>
+     <option value="Logistics" <?= ($editItem['department'] ?? '') === 'Logistics' ? 'selected' : '' ?>>Logistics</option>
+     <option value="Call Center" <?= ($editItem['department'] ?? '') === 'Call Center' ? 'selected' : '' ?>>Call Center</option>
+     <option value="Duplications" <?= ($editItem['department'] ?? '') === 'Duplications' ? 'selected' : '' ?>>Duplications</option>
+     <option value="Processing" <?= ($editItem['department'] ?? '') === 'Processing' ? 'selected' : '' ?>>Processing</option>
+     <option value="Public Relations" <?= ($editItem['department'] ?? '') === 'Public Relations' ? 'selected' : '' ?>>Public Relations</option>
+     <option value="West Branch" <?= ($editItem['department'] ?? '') === 'West Branch' ? 'selected' : '' ?>>West Branch</option>
+     <option value="Dixie Branch" <?= ($editItem['department'] ?? '') === 'Dixie Branch' ? 'selected' : '' ?>>Dixie Branch</option>
+     <option value="East Branch" <?= ($editItem['department'] ?? '') === 'East Branch' ? 'selected' : '' ?>>East Branch</option>
+     <option value="Westport Branch" <?= ($editItem['department'] ?? '') === 'Westport Branch' ? 'selected' : '' ?>>Westport Branch</option>
+     <option value="Highview Branch" <?= ($editItem['department'] ?? '') === 'Highview Branch' ? 'selected' : '' ?>>Highview Branch</option>
+     <option value="Jeffersontown Branch" <?= ($editItem['department'] ?? '') === 'Jeffersontown Branch' ? 'selected' : '' ?>>Jeffersontown Branch</option>
+     <option value="Downtown Branch" <?= ($editItem['department'] ?? '') === 'Downtown Branch' ? 'selected' : '' ?>>Downtown Branch</option>
+     <option value="Fairdale Branch" <?= ($editItem['department'] ?? '') === 'Fairdale Branch' ? 'selected' : '' ?>>Fairdale Branch</option>
+     <option value="Election Center" <?= ($editItem['department'] ?? '') === 'Election Center' ? 'selected' : '' ?>>Election Center</option>
+    </select>
    </div>
    <div>
     <label>Job title</label>
@@ -299,6 +341,10 @@ button,.btn{
     <label>Cell number</label>
     <input type="tel" name="cellNumber" value="<?= h($editItem['cellNumber'] ?? '') ?>">
    </div>
+  </div>
+  <div>
+   <label>Notes</label>
+   <textarea name="notes" rows="4"><?= h($editItem['notes'] ?? '') ?></textarea>
   </div>
   <div class="row">
    <button><?= $editItem !== null ? 'Save' : 'Add' ?></button>
@@ -321,7 +367,7 @@ button,.btn{
 
 <?php foreach ($order as $position => $i): $it = $items[$i]; ?>
  <div class="card">
-  <strong><?= $position + 1 ?>. <?= h(trim(($it['fname'] ?? '') . ' ' . ($it['lname'] ?? ''))) ?></strong>
+  <strong><?= h(trim(($it['fname'] ?? '') . ' ' . ($it['lname'] ?? ''))) ?></strong>
   <div class="meta">
    <?php if (!empty($it['jobTitle'])): ?><?= h($it['jobTitle']) ?><?php endif; ?>
    <?php if (!empty($it['department'])): ?> &middot; <?= h($it['department']) ?><?php endif; ?>
@@ -331,6 +377,11 @@ button,.btn{
    <br>
    Cell: <?= h(display_phone($it['cellNumber'] ?? '')) ?>
   </div>
+  <?php if (!empty($it['notes'])): ?>
+  <div class="meta" style="margin-top:8px; padding-top:8px; border-top:1px solid #ddd; white-space:pre-wrap;">
+   <?= h($it['notes']) ?>
+  </div>
+  <?php endif; ?>
   <div class="row">
    <a class="btn" href="?edit=<?= $i ?><?= $sortQuery !== '' ? '&amp;' . h($sortQuery) : '' ?>">Edit</a>
    <form method="post" onsubmit="return confirm('Delete this signup?')">

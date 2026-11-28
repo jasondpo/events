@@ -116,7 +116,7 @@ function handle_image_upload($eventId) {
 }
 
 $msg = $err = '';
-$fields = ['title', 'date', 'time', 'website', 'location', 'description'];
+$fields = ['title', 'date', 'time', 'website', 'address', 'description'];
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!hash_equals($_SESSION['csrf'], $_POST['csrf'] ?? '')) {
@@ -214,6 +214,24 @@ if (!empty($_SESSION['flash'])) {
     unset($_SESSION['flash']);
 }
 $items = load_events();
+$sortInput = $_GET['sort'] ?? 'date';
+$sort = (in_array($sortInput, ['date', 'title'], true)) ? $sortInput : 'date';
+$sortQuery = $sort === 'date' ? '' : 'sort=' . $sort;
+
+// Sort the display order; keep original indices for edit/delete
+$order = array_keys($items);
+if ($sort === 'title') {
+    usort($order, function ($a, $b) use ($items) {
+        return strcasecmp($items[$a]['title'] ?? '', $items[$b]['title'] ?? '');
+    });
+} else {
+    // Sort by date (chronological)
+    usort($order, function ($a, $b) use ($items) {
+        $dateA = $items[$a]['date'] ?? '9999-12-31';
+        $dateB = $items[$b]['date'] ?? '9999-12-31';
+        return $dateA <=> $dateB;
+    });
+}
 $editing = isset($_GET['edit']) ? filter_var($_GET['edit'], FILTER_VALIDATE_INT) : false;
 $editItem = ($editing !== false && isset($items[$editing])) ? $items[$editing] : null;
 ?>
@@ -328,6 +346,22 @@ textarea{
     color:#444;
     margin-top:6px;
 }
+.form-toggle-btn{
+    padding:6px 12px;
+    border:0;
+    border-radius:4px;
+    background:#1f3a5f;
+    color:#fff;
+    cursor:pointer;
+    font-size:14px;
+    margin-bottom:12px;
+}
+#add-event-form{
+    display:none;
+}
+#add-event-form.visible{
+    display:block;
+}
 .image-preview {
     margin-top: 8px;
     max-width: 200px;
@@ -353,8 +387,10 @@ textarea{
 <?php if ($msg): ?><div class="msg ok"><?= h($msg) ?></div><?php endif; ?>
 <?php if ($err): ?><div class="msg bad"><?= h($err) ?></div><?php endif; ?>
 
-<div class="card">
- <h3 style="margin-top:0"><?= $editItem !== null ? 'Edit event' : 'Add new event' ?></h3>
+<button class="form-toggle-btn" onclick="document.getElementById('add-event-form').classList.toggle('visible'); this.textContent = document.getElementById('add-event-form').classList.contains('visible') ? 'Hide form' : 'Add new event'">Add new event</button>
+
+<div class="card" id="add-event-form" <?= $editItem !== null ? 'class="visible"' : '' ?>>
+ <h3 style="margin-top:0">Add new event</h3>
  <form method="post" enctype="multipart/form-data">
   <input type="hidden" name="csrf" value="<?= h($_SESSION['csrf']) ?>">
   <input type="hidden" name="action" value="<?= $editItem !== null ? 'update' : 'create' ?>">
@@ -388,8 +424,8 @@ textarea{
    </div>
   </div>
 
-  <label>Location</label>
-  <input type="text" name="location" value="<?= h($editItem['location'] ?? '') ?>">
+  <label>Address</label>
+  <input type="text" name="address" value="<?= h($editItem['address'] ?? '') ?>">
 
   <label>Description</label>
   <textarea name="description"><?= h($editItem['description'] ?? '') ?></textarea>
@@ -416,15 +452,24 @@ textarea{
  </form>
 </div>
 
-<?php foreach ($items as $i => $it): ?>
+<form method="get" class="card">
+ <label for="sort">Arrange by</label>
+ <select id="sort" name="sort" onchange="this.form.submit()">
+  <option value="date" <?= $sort === 'date' ? 'selected' : '' ?>>Date</option>
+  <option value="title" <?= $sort === 'title' ? 'selected' : '' ?>>Title</option>
+ </select>
+ <noscript><div class="row"><button>Apply</button></div></noscript>
+</form>
+
+<?php foreach ($order as $i): $it = $items[$i]; ?>
  <div class="card">
-  <strong><?= $i + 1 ?>. <?= h($it['title'] ?? '') ?></strong>
+  <strong><?= h($it['title'] ?? '') ?></strong>
   <div class="meta">
    Date: <?= h(format_event_date($it['date'] ?? '')) ?>
    <br>
    Time: <?= !empty($it['time']) ? h(format_event_time($it['time'])) : '' ?>
    <br>
-   Location: <?php if (!empty($it['location'])): ?> <?= h($it['location']) ?><?php endif; ?>
+   address: <?php if (!empty($it['address'])): ?> <?= h($it['address']) ?><?php endif; ?>
     <br>
    Website: <?php if (!empty($it['website'])): ?> <?= h($it['website']) ?><?php endif; ?>
   </div>

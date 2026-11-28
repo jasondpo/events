@@ -4,14 +4,16 @@
     .main-nav-section-title {
         font-weight: bold;
         margin: 10px 0;
+        padding-left: 16px;
     }
     .main-nav-container {
         position: fixed;
         z-index: 1000;
+        box-sizing: border-box;
         top: 120px;
         bottom: 0;
         left: 0;
-        width: 260px;
+        width: 200px;
     }
     .main-nav {
         margin: 0;
@@ -23,6 +25,7 @@
     }
     .main-nav li {
         width: 100%;
+        padding-left: 10px;
     }
     hr {
         border: 0;
@@ -49,24 +52,50 @@
     }
 </style>
 
+<?php
+$volunteerCount = 0;
+$eventCount = 0;
+$dataFile = __DIR__ . '/../data/signup.json';
+if (is_file($dataFile)) {
+    $raw = file_get_contents($dataFile);
+    if ($raw !== false) {
+        $data = json_decode(ltrim($raw, "\xEF\xBB\xBF"), true);
+        if (is_array($data)) {
+            $volunteerCount = count($data);
+        }
+    }
+}
+
+$eventsFile = __DIR__ . '/../data/upcomingEvents.json';
+if (is_file($eventsFile)) {
+    $raw = file_get_contents($eventsFile);
+    if ($raw !== false) {
+        $data = json_decode(ltrim($raw, "\xEF\xBB\xBF"), true);
+        if (is_array($data)) {
+            $eventCount = count($data);
+        }
+    }
+}
+?>
+
 
 <div class="main-nav-container">
     <div class="main-nav-section-title">Events</div>
     <ul class="main-nav">
-        <li class="admin-events-nav-btn"><a href="eventsAdmin.php">Compilation</a></li>
-        <li class="admin-instructions-nav-btn"><a href="instructionsAdmin.php">Instructions</a></li>
+        <li><a href="eventsAdmin.php" class="admin-events-nav-btn">Directory (<?= $eventCount ?>)</a></li>
+        <li><a href="instructionsAdmin.php" class="admin-instructions-nav-btn">Instructions</a></li>
     </ul>
     <hr>
     <div class="main-nav-section-title">People</div>
     <ul class="main-nav">
-        <li class="admin-signup-nav-btn"><a href="signupAdmin.php">Volunteers</a></li>
-        <li class="admin-volunteer-nav-btn"><a href="volunteerScheduleAdmin.php">Schedules</a></li>
+        <li><a href="signupAdmin.php" class="admin-signup-nav-btn">Volunteers (<?= $volunteerCount ?>)</a></li>
+        <li><a href="volunteerScheduleAdmin.php" class="admin-volunteer-nav-btn">Schedules</a></li>
     </ul>
     <hr>
     <div class="main-nav-section-title">Information</div>
     <ul class="main-nav">
-        <li class="admin-faq-nav-btn"><a href="faqAdmin.php">FAQs</a></li>
-        <li class="admin-file-uploader-nav-btn"><a href="fileUploaderAdmin.php">Documents</a></li>
+        <li><a href="faqAdmin.php" class="admin-faq-nav-btn">FAQs</a></li>
+        <li><a href="fileUploaderAdmin.php" class="admin-file-uploader-nav-btn">Documents</a></li>
     </ul>
   
 </div>

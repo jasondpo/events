@@ -214,6 +214,7 @@ input[type=text],select,textarea{
 }
 textarea{
     min-height:90px;
+    resize:vertical;
 }
 button,.btn{
     padding:6px 12px;
@@ -258,6 +259,22 @@ button,.btn{
     margin:8px 0;
     white-space:pre-wrap;
 }
+.form-toggle-btn{
+    padding:6px 12px;
+    border:0;
+    border-radius:4px;
+    background:#1f3a5f;
+    color:#fff;
+    cursor:pointer;
+    font-size:14px;
+    margin-bottom:12px;
+}
+#add-instructions-form{
+    display:none;
+}
+#add-instructions-form.visible{
+    display:block;
+}
 </style>
 </head>
 <body class="admin-instructions-page">
@@ -267,8 +284,10 @@ button,.btn{
 <?php if ($msg): ?><div class="msg ok"><?= h($msg) ?></div><?php endif; ?>
 <?php if ($err): ?><div class="msg bad"><?= h($err) ?></div><?php endif; ?>
 
-<div class="card">
- <h3 style="margin-top:0"><?= $editItem !== null ? 'Edit event instructions' : 'Add event instructions' ?></h3>
+<button class="form-toggle-btn" onclick="document.getElementById('add-instructions-form').classList.toggle('visible'); this.textContent = document.getElementById('add-instructions-form').classList.contains('visible') ? 'Hide form' : 'Add event instructions'">Add event instructions</button>
+
+<div class="card" id="add-instructions-form" <?= $editItem !== null ? 'class="visible"' : '' ?>>
+ <h3 style="margin-top:0">Add event instructions</h3>
  <form method="post">
   <input type="hidden" name="csrf" value="<?= h($_SESSION['csrf']) ?>">
   <input type="hidden" name="action" value="<?= $editItem !== null ? 'update' : 'create' ?>">
@@ -299,7 +318,7 @@ button,.btn{
 
 <?php foreach ($items as $i => $it): ?>
  <div class="card">
-  <strong><?= $i + 1 ?>. <?= h($it['event'] ?? '') ?></strong>
+  <strong><?= h($it['event'] ?? '') ?></strong>
   <?php foreach (['parking' => 'Parking', 'setup' => 'Setup', 'documents' => 'Documents or links'] as $field => $label): ?>
    <?php if (!empty($it[$field])): ?><div class="meta"><strong><?= h($label) ?>:</strong><br><?= h($it[$field]) ?></div><?php endif; ?>
   <?php endforeach; ?>
