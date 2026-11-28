@@ -171,6 +171,7 @@ $editItem = ($editing !== false && isset($items[$editing])) ? $items[$editing] :
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Signup Admin</title>
+<link href="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.snow.css" rel="stylesheet">
 <style>
 body{
     font-family:system-ui,sans-serif;
@@ -210,6 +211,23 @@ input[type=text],input[type=tel],select,textarea{
     border:1px solid #bbb;
     border-radius:4px;
     font:inherit;
+}
+.rt-editor{
+    background:#fff;
+    min-height:140px;
+    font:inherit;
+    border:1px solid #bbb;
+    border-radius:4px;
+}
+.ql-toolbar.ql-snow{
+    border-top-left-radius:4px;
+    border-top-right-radius:4px;
+    border-color:#bbb;
+}
+.ql-container.ql-snow{
+    border-bottom-left-radius:4px;
+    border-bottom-right-radius:4px;
+    border-color:#bbb;
 }
 .grid{
     display:grid;
@@ -344,7 +362,8 @@ button,.btn{
   </div>
   <div>
    <label>Notes</label>
-   <textarea name="notes" rows="4"><?= h($editItem['notes'] ?? '') ?></textarea>
+   <input type="hidden" name="notes" value="<?= h($editItem['notes'] ?? '') ?>">
+   <div class="rt-editor" data-field="notes"></div>
   </div>
   <div class="row">
    <button><?= $editItem !== null ? 'Save' : 'Add' ?></button>
@@ -396,5 +415,37 @@ button,.btn{
 <?php endforeach; ?>
 <?php if (!$items): ?><p>No signups yet.</p><?php endif; ?>
 </main>
+<script src="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.js"></script>
+<script>
+document.querySelectorAll('.rt-editor').forEach(el => {
+    const form = el.closest('form');
+    const field = el.dataset.field;
+    const input = form.querySelector('input[name="' + field + '"]');
+    const quill = new Quill(el, {
+        theme: 'snow',
+        modules: {
+            toolbar: [
+                [{ header: [1, 2, 3, false] }],
+                ['bold', 'italic', 'underline', 'strike'],
+                [{ list: 'ordered' }, { list: 'bullet' }],
+                ['link', 'blockquote'],
+                ['clean']
+            ]
+        }
+    });
+
+    const initial = input.value;
+    if (initial) {
+        const html = /<[a-z][\s\S]*>/i.test(initial)
+            ? initial
+            : '<p>' + initial.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/\n/g, '<br>') + '</p>';
+        quill.clipboard.dangerouslyPasteHTML(html);
+    }
+
+    form.addEventListener('submit', () => {
+        input.value = quill.getText().trim() === '' ? '' : quill.root.innerHTML;
+    });
+});
+</script>
 </body>
 </html>
