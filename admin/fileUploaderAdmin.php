@@ -96,54 +96,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 ?>
+
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>File Uploader</title>
-<style>
-    body{
-        font-family:system-ui,sans-serif;
-        margin:0;
-        background:#f4f5f7;
-        color:#222;
-    }
-    header{
-        background:#1f3a5f;
-        color:#fff;
-        padding:12px 20px;
-    }
-    header h2{
-        margin:0;
-    }
-    main{
-        max-width:900px;
-        margin:20px auto;
-        padding:0 16px;
-    }
-    .card{
-        background:#fff;
-        border-radius:6px;
-        padding:14px;
-        margin-bottom:12px;
-        box-shadow:0 1px 3px #0002;
-    }
-    .ok{
-        color:#146c2e;
-    }
-    .err{
-        color:#b00020;
-    }
-    button{
-        background:#1f3a5f;
-        color:#fff;
-        border:0;
-        border-radius:4px;
-        padding:8px 16px;
-        cursor:pointer;
-    }
-</style>
+<link rel="stylesheet" type="text/css" href="../assets/style/color.css">
+<link rel="stylesheet" type="text/css" href="../assets/style/fileUploaderAdmin.css">
 </head>
 <body class="admin-file-uploader-page">
 <?php include '../includes/main-nav-admin.php'; ?> 
