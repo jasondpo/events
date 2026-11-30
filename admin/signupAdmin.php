@@ -5,9 +5,9 @@ const ADMIN_PASSWORD = '';
 const DATA_FILE = __DIR__ . '/../data/signup.json';
 const FIELDS = ['fname', 'lname', 'department', 'jobTitle', 'wNumber', 'cellNumber', 'notes'];
 const SORT_OPTIONS = [
-    'file' => 'Signup date',
-    'fname' => 'Arrange by first name',
-    'lname' => 'Arrange by last name',
+    'file' => 'Most recent',
+    'fname' => 'First name',
+    'lname' => 'Last name',
     'jobTitle' => 'Job title',
     'department' => 'Department name',
 ];
@@ -161,6 +161,9 @@ if ($sort !== 'file') {
         $cmp = strcasecmp(trim((string)($items[$a][$sort] ?? '')), trim((string)($items[$b][$sort] ?? '')));
         return $cmp !== 0 ? $cmp : $a <=> $b;
     });
+} else {
+    // For 'file' (signup date), sort in reverse order (most recent first)
+    $order = array_reverse($order);
 }
 $editing = isset($_GET['edit']) ? filter_var($_GET['edit'], FILTER_VALIDATE_INT) : false;
 $editItem = ($editing !== false && isset($items[$editing])) ? $items[$editing] : null;

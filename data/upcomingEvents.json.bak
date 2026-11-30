@@ -48,15 +48,5 @@
         "description": "This is for the kids at duPont Manual High School.",
         "id": "007",
         "eventImage": "../downloads/007.png"
-    },
-    {
-        "title": "Christmas Party",
-        "date": "2026-12-25",
-        "time": "All day",
-        "website": "https://www.dupontmanual.com/",
-        "address": "123 West Lee Street",
-        "description": "This is for the kids at duPont Manual High School.",
-        "id": "008",
-        "eventImage": "../downloads/008.png"
     }
 ]

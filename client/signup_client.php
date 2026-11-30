@@ -4,124 +4,13 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>JCCO Signup</title>
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-        
-        body {
-            font-family: Arial, sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            min-height: 100vh;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            padding: 20px;
-        }
-        
-        .container {
-            background: white;
-            padding: 40px;
-            border-radius: 8px;
-            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
-            width: 100%;
-            max-width: 500px;
-        }
-        
-        h1 {
-            text-align: center;
-            color: #333;
-            margin-bottom: 30px;
-            font-size: 28px;
-        }
-        
-        .form-group {
-            margin-bottom: 20px;
-        }
-        
-        label {
-            display: block;
-            margin-bottom: 8px;
-            color: #333;
-            font-weight: bold;
-            font-size: 14px;
-        }
-        
-        input[type="text"],
-        input[type="email"],
-        input[type="tel"],
-        select {
-            width: 100%;
-            padding: 12px;
-            border: 1px solid #ddd;
-            border-radius: 4px;
-            font-size: 14px;
-            transition: border-color 0.3s;
-        }
-        
-        input[type="text"]:focus,
-        input[type="email"]:focus,
-        input[type="tel"]:focus,
-        select:focus {
-            outline: none;
-            border-color: #667eea;
-            box-shadow: 0 0 5px rgba(102, 126, 234, 0.1);
-        }
-        
-        .required {
-            color: #e74c3c;
-            margin-left: 4px;
-        }
-        
-        button {
-            width: 100%;
-            padding: 12px;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
-            border: none;
-            border-radius: 4px;
-            font-size: 16px;
-            font-weight: bold;
-            cursor: pointer;
-            transition: transform 0.2s;
-        }
-        
-        button:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
-        }
-        
-        button:active {
-            transform: translateY(0);
-        }
-        
-        .success-message {
-            display: none;
-            padding: 15px;
-            background: #d4edda;
-            color: #155724;
-            border-radius: 4px;
-            margin-top: 20px;
-            border: 1px solid #c3e6cb;
-        }
-        
-        .error-message {
-            display: none;
-            padding: 15px;
-            background: #f8d7da;
-            color: #721c24;
-            border-radius: 4px;
-            margin-top: 20px;
-            border: 1px solid #f5c6cb;
-        }
-    </style>
+    <link rel="stylesheet" type="text/css" href="../assets/style/color.css">
+    <link rel="stylesheet" type="text/css" href="../assets/style/signup_client.css">
 </head>
 <body>
     <div class="container">
         <h1>JCCO Signup Form</h1>
-        <form id="signupForm">
+        <form  id="signupForm">
             <div class="form-group">
                 <label for="fname">First Name <span class="required">*</span></label>
                 <input type="text" id="fname" name="fname" placeholder="Enter first name" required>
@@ -240,7 +129,7 @@
                     form.reset();
                     // Redirect after 2 seconds
                     setTimeout(() => {
-                        window.location.href = './index.php';
+                        window.location.href = './pendingApproval.php';
                     }, 2000);
                 } else {
                     if (result.isDuplicate) {

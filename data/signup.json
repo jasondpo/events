@@ -37,5 +37,25 @@
         "cellNumber": "8592408508",
         "signupDate": "2026-11-27 19:12:43",
         "notes": ""
+    },
+    {
+        "fname": "Jerry",
+        "lname": "Springer",
+        "department": "Warehouse",
+        "jobTitle": "CSA/ CSR",
+        "wNumber": "5025745023",
+        "cellNumber": "8592408508",
+        "signupDate": "2026-11-30 09:16:55",
+        "notes": ""
+    },
+    {
+        "fname": "Justin",
+        "lname": "Timberlake",
+        "department": "Deed Room",
+        "jobTitle": "Assistant Manager",
+        "wNumber": "5025745023",
+        "cellNumber": "8592408508",
+        "signupDate": "2026-11-30 09:18:27",
+        "notes": ""
     }
 ]
