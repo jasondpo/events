@@ -209,31 +209,43 @@ $editItem = ($editing !== false && isset($items[$editing])) ? $items[$editing] :
     <label>Department</label>
     <select name="department">
      <option value="">-- Select a Department --</option>
-     <option value="Deed Room" <?= ($editItem['department'] ?? '') === 'Deed Room' ? 'selected' : '' ?>>Deed Room</option>
-     <option value="Legal Records" <?= ($editItem['department'] ?? '') === 'Legal Records' ? 'selected' : '' ?>>Legal Records</option>
-     <option value="Finance" <?= ($editItem['department'] ?? '') === 'Finance' ? 'selected' : '' ?>>Finance</option>
-     <option value="Human Resources" <?= ($editItem['department'] ?? '') === 'Human Resources' ? 'selected' : '' ?>>Human Resources</option>
-     <option value="IT" <?= ($editItem['department'] ?? '') === 'IT' ? 'selected' : '' ?>>IT</option>
-     <option value="Warehouse" <?= ($editItem['department'] ?? '') === 'Warehouse' ? 'selected' : '' ?>>Warehouse</option>
-     <option value="Logistics" <?= ($editItem['department'] ?? '') === 'Logistics' ? 'selected' : '' ?>>Logistics</option>
      <option value="Call Center" <?= ($editItem['department'] ?? '') === 'Call Center' ? 'selected' : '' ?>>Call Center</option>
+     <option value="Deed Room" <?= ($editItem['department'] ?? '') === 'Deed Room' ? 'selected' : '' ?>>Deed Room</option>
+     <option value="Dixie Branch" <?= ($editItem['department'] ?? '') === 'Dixie Branch' ? 'selected' : '' ?>>Dixie Branch</option>
+     <option value="Downtown Branch" <?= ($editItem['department'] ?? '') === 'Downtown Branch' ? 'selected' : '' ?>>Downtown Branch</option>
      <option value="Duplications" <?= ($editItem['department'] ?? '') === 'Duplications' ? 'selected' : '' ?>>Duplications</option>
+     <option value="East Branch" <?= ($editItem['department'] ?? '') === 'East Branch' ? 'selected' : '' ?>>East Branch</option>
+     <option value="Election Center" <?= ($editItem['department'] ?? '') === 'Election Center' ? 'selected' : '' ?>>Election Center</option>
+     <option value="Fairdale Branch" <?= ($editItem['department'] ?? '') === 'Fairdale Branch' ? 'selected' : '' ?>>Fairdale Branch</option>
+     <option value="Finance" <?= ($editItem['department'] ?? '') === 'Finance' ? 'selected' : '' ?>>Finance</option>
+     <option value="Highview Branch" <?= ($editItem['department'] ?? '') === 'Highview Branch' ? 'selected' : '' ?>>Highview Branch</option>
+     <option value="Human Resources" <?= ($editItem['department'] ?? '') === 'Human Resources' ? 'selected' : '' ?>>Human Resources</option>
+     <option value="Information Technology" <?= ($editItem['department'] ?? '') === 'Information Technology' ? 'selected' : '' ?>>Information Technology</option>
+     <option value="Jeffersontown Branch" <?= ($editItem['department'] ?? '') === 'Jeffersontown Branch' ? 'selected' : '' ?>>Jeffersontown Branch</option>
+     <option value="Legal Records" <?= ($editItem['department'] ?? '') === 'Legal Records' ? 'selected' : '' ?>>Legal Records</option>
+     <option value="Logistics" <?= ($editItem['department'] ?? '') === 'Logistics' ? 'selected' : '' ?>>Logistics</option>
+     <option value="Motor Vehicles" <?= ($editItem['department'] ?? '') === 'Motor Vehicles' ? 'selected' : '' ?>>Motor Vehicles</option>
      <option value="Processing" <?= ($editItem['department'] ?? '') === 'Processing' ? 'selected' : '' ?>>Processing</option>
      <option value="Public Relations" <?= ($editItem['department'] ?? '') === 'Public Relations' ? 'selected' : '' ?>>Public Relations</option>
+     <option value="Warehouse" <?= ($editItem['department'] ?? '') === 'Warehouse' ? 'selected' : '' ?>>Warehouse</option>
      <option value="West Branch" <?= ($editItem['department'] ?? '') === 'West Branch' ? 'selected' : '' ?>>West Branch</option>
-     <option value="Dixie Branch" <?= ($editItem['department'] ?? '') === 'Dixie Branch' ? 'selected' : '' ?>>Dixie Branch</option>
-     <option value="East Branch" <?= ($editItem['department'] ?? '') === 'East Branch' ? 'selected' : '' ?>>East Branch</option>
      <option value="Westport Branch" <?= ($editItem['department'] ?? '') === 'Westport Branch' ? 'selected' : '' ?>>Westport Branch</option>
-     <option value="Highview Branch" <?= ($editItem['department'] ?? '') === 'Highview Branch' ? 'selected' : '' ?>>Highview Branch</option>
-     <option value="Jeffersontown Branch" <?= ($editItem['department'] ?? '') === 'Jeffersontown Branch' ? 'selected' : '' ?>>Jeffersontown Branch</option>
-     <option value="Downtown Branch" <?= ($editItem['department'] ?? '') === 'Downtown Branch' ? 'selected' : '' ?>>Downtown Branch</option>
-     <option value="Fairdale Branch" <?= ($editItem['department'] ?? '') === 'Fairdale Branch' ? 'selected' : '' ?>>Fairdale Branch</option>
-     <option value="Election Center" <?= ($editItem['department'] ?? '') === 'Election Center' ? 'selected' : '' ?>>Election Center</option>
     </select>
    </div>
    <div>
     <label>Job title</label>
-    <input type="text" name="jobTitle" value="<?= h($editItem['jobTitle'] ?? '') ?>">
+    <select name="jobTitle">
+     <option value="">-- Select a Job Title --</option>
+     <option value="CSA/CSR" <?= ($editItem['jobTitle'] ?? '') === 'CSA/CSR' ? 'selected' : '' ?>>CSA/CSR</option>
+     <option value="Administrator" <?= ($editItem['jobTitle'] ?? '') === 'Administrator' ? 'selected' : '' ?>>Administrator</option>
+     <option value="Specialist" <?= ($editItem['jobTitle'] ?? '') === 'Specialist' ? 'selected' : '' ?>>Specialist</option>
+     <option value="Support Analyst" <?= ($editItem['jobTitle'] ?? '') === 'Support Analyst' ? 'selected' : '' ?>>Support Analyst</option>
+     <option value="Manager" <?= ($editItem['jobTitle'] ?? '') === 'Manager' ? 'selected' : '' ?>>Manager</option>
+     <option value="Assistant Manager" <?= ($editItem['jobTitle'] ?? '') === 'Assistant Manager' ? 'selected' : '' ?>>Assistant Manager</option>
+     <option value="Director" <?= ($editItem['jobTitle'] ?? '') === 'Director' ? 'selected' : '' ?>>Director</option>
+     <option value="Admin" <?= ($editItem['jobTitle'] ?? '') === 'Admin' ? 'selected' : '' ?>>Admin</option>
+     <option value="Other" <?= ($editItem['jobTitle'] ?? '') === 'Other' ? 'selected' : '' ?>>Other</option>
+    </select>
    </div>
    <div>
     <label>Work number</label>

@@ -9,7 +9,7 @@
 </head>
 <body>
     <div class="container">
-        <h1>JCCO Signup Form</h1>
+        <h1>PEARL Signup Form</h1>
         <form  id="signupForm">
             <div class="form-group">
                 <label for="fname">First Name <span class="required">*</span></label>
@@ -25,26 +25,27 @@
                 <label for="department">Department <span class="required">*</span></label>
                 <select id="department" name="department" required>
                     <option value="">-- Select a Department --</option>
-                    <option value="Deed Room">Deed Room</option>
-                    <option value="Legal Records">Legal Records</option>
-                    <option value="Finance">Finance</option>
-                    <option value="Human Resources">Human Resources</option>
-                    <option value="IT">IT</option>
-                    <option value="Warehouse">Warehouse</option>
-                    <option value="Logistics">Logistics</option>
                     <option value="Call Center">Call Center</option>
+                    <option value="Deed Room">Deed Room</option>
+                    <option value="Dixie Branch">Dixie Branch</option>
+                    <option value="Downtown Branch">Downtown Branch</option>
                     <option value="Duplications">Duplications</option>
+                    <option value="East Branch">East Branch</option>
+                    <option value="Election Center">Election Center</option>
+                    <option value="Fairdale Branch">Fairdale Branch</option>
+                    <option value="Finance">Finance</option>
+                    <option value="Highview Branch">Highview Branch</option>
+                    <option value="Human Resources">Human Resources</option>
+                    <option value="Information Technology">Information Technology</option>
+                    <option value="Jeffersontown Branch">Jeffersontown Branch</option>
+                    <option value="Legal Records">Legal Records</option>
+                    <option value="Logistics">Logistics</option>
+                    <option value="Motor Vehicles">Motor Vehicles</option>
                     <option value="Processing">Processing</option>
                     <option value="Public Relations">Public Relations</option>
+                    <option value="Warehouse">Warehouse</option>
                     <option value="West Branch">West Branch</option>
-                    <option value="Dixie Branch">Dixie Branch</option>
-                    <option value="East Branch">East Branch</option>
                     <option value="Westport Branch">Westport Branch</option>
-                    <option value="Highview Branch">Highview Branch</option>
-                    <option value="Jeffersontown Branch">Jeffersontown Branch</option>
-                    <option value="Downtown Branch">Downtown Branch</option>
-                    <option value="Fairdale Branch">Fairdale Branch</option>
-                    <option value="Election Center">Election Center</option>
                 </select>
             </div>
             

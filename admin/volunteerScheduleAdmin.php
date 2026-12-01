@@ -130,6 +130,11 @@ function load_signup_names() {
             ];
         }
     }
+    usort($people, function ($a, $b) {
+        $aName = strtolower($a['fname'] . ' ' . $a['lname']);
+        $bName = strtolower($b['fname'] . ' ' . $b['lname']);
+        return strcmp($aName, $bName);
+    });
     return $people;
 }
 
@@ -247,6 +252,7 @@ $signupNames = load_signup_names();
   <?php if ($editItem !== null): ?>
    <input type="hidden" name="index" value="<?= $editing ?>">
   <?php endif; ?>
+
   <label>Select a Volunteer</label>
   <select id="signupSelect">
    <option value="">-- Select a person --</option>
@@ -254,6 +260,19 @@ $signupNames = load_signup_names();
     <option data-fname="<?= h($p['fname']) ?>" data-lname="<?= h($p['lname']) ?>" data-department="<?= h($p['department']) ?>" data-cell="<?= h($p['cellNumber']) ?>"><?= h(trim($p['fname'] . ' ' . $p['lname'])) ?></option>
    <?php endforeach; ?>
   </select>
+  <label>Event</label>
+  <?php $eventVal = $editItem['event'] ?? ''; ?>
+  <select name="event">
+   <option value="">-- Select an event --</option>
+   <?php foreach ($eventTitles as $title): ?>
+    <option value="<?= h($title) ?>" <?= $eventVal === $title ? 'selected' : '' ?>><?= h($title) ?></option>
+   <?php endforeach; ?>
+   <?php if ($eventVal !== '' && !in_array($eventVal, $eventTitles, true)): ?>
+    <option value="<?= h($eventVal) ?>" selected><?= h($eventVal) ?></option>
+   <?php endif; ?>
+  </select>
+
+
   <div class="grid">
    <div>
     <label>First Name</label>
@@ -285,17 +304,9 @@ $signupNames = load_signup_names();
     <option value="<?= h($opt) ?>" <?= strcasecmp($shiftVal, $opt) === 0 ? 'selected' : '' ?>><?= h($opt) ?></option>
    <?php endforeach; ?>
   </select>
-  <label>Event</label>
-  <?php $eventVal = $editItem['event'] ?? ''; ?>
-  <select name="event">
-   <option value="">-- Select an event --</option>
-   <?php foreach ($eventTitles as $title): ?>
-    <option value="<?= h($title) ?>" <?= $eventVal === $title ? 'selected' : '' ?>><?= h($title) ?></option>
-   <?php endforeach; ?>
-   <?php if ($eventVal !== '' && !in_array($eventVal, $eventTitles, true)): ?>
-    <option value="<?= h($eventVal) ?>" selected><?= h($eventVal) ?></option>
-   <?php endif; ?>
-  </select>
+
+
+
   <div class="row">
    <button><?= $editItem !== null ? 'Save' : 'Add' ?></button>
    <?php if ($editItem !== null): ?>
@@ -307,7 +318,7 @@ $signupNames = load_signup_names();
 
 <?php foreach ($items as $i => $it): ?>
  <div class="card">
-  <strong><?= $i + 1 ?>. <?= h(volunteer_name($it)) ?></strong>
+  <strong><?= h(volunteer_name($it)) ?></strong>
   <div class="meta">
    <span class="saved-info">
     <?= h(display_date($it['date'] ?? '')) ?><?= !empty($it['post']) ? ' at ' . h(display_time($it['post'])) : '' ?>
