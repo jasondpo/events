@@ -1,8 +1,7 @@
 [
     {
-        "id": "001",
         "title": "Halloween Party",
-        "date": "10-31-2024",
+        "date": "12-1-2026",
         "time": "All Day",
         "website": "Sample Website",
         "address": "Sample address",
@@ -10,9 +9,8 @@
         "eventImage": "../downloads/default-bkg.png"
     },
     {
-        "id": "002",
         "title": "Via Colori",
-        "date": "07-15-2024",
+        "date": "12-14-2026",
         "time": "All Weekend",
         "address": "Another address",
         "description": "This is another event description.",
@@ -20,9 +18,8 @@
         "eventImage": "../downloads/default-bkg.png"
     },
     {
-        "id": "005",
         "title": "Dave Cheppell Show",
-        "date": "2026-11-04",
+        "date": "12-15-2026",
         "time": "All Weekend",
         "website": "Davechappel.com",
         "address": "Yum Center",
@@ -30,18 +27,8 @@
         "eventImage": "../downloads/default-bkg.png"
     },
     {
-        "title": "Erica Day",
-        "date": "2026-11-25",
-        "time": "All day",
-        "website": "www.erica.com",
-        "address": "Lauren's house",
-        "description": "Somewhere",
-        "id": "006",
-        "eventImage": "../downloads/006.jpg"
-    },
-    {
         "title": "Christmas Party",
-        "date": "2026-12-25",
+        "date": "12-25-2026",
         "time": "All day",
         "website": "https://www.dupontmanual.com/",
         "address": "123 West Lee Street",

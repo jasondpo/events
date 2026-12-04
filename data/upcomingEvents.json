@@ -1,42 +1,52 @@
 [
     {
-        "id": "001",
         "title": "Halloween Party",
-        "date": "10-31-2024",
+        "date": "Dec 1, 2026",
         "time": "All Day",
         "website": "Sample Website",
         "address": "Sample address",
         "description": "This is a sample event description.",
+        "id": "004",
         "eventImage": "../downloads/default-bkg.png"
     },
     {
-        "id": "002",
         "title": "Via Colori",
-        "date": "07-15-2024",
+        "date": "Dec 14, 2026",
         "time": "All Weekend",
         "address": "Another address",
         "description": "This is another event description.",
         "website": "Another Website",
+        "id": "005",
         "eventImage": "../downloads/default-bkg.png"
     },
     {
-        "id": "005",
         "title": "Dave Cheppell Show",
-        "date": "2026-11-04",
+        "date": "Dec 15, 2026",
         "time": "All Weekend",
         "website": "Davechappel.com",
         "address": "Yum Center",
         "description": "A legendary comedy show",
+        "id": "006",
         "eventImage": "../downloads/default-bkg.png"
     },
     {
         "title": "Christmas Party",
-        "date": "2026-12-25",
+        "date": "Dec 25, 2026",
         "time": "All day",
         "website": "https://www.dupontmanual.com/",
         "address": "123 West Lee Street",
         "description": "This is for the kids at duPont Manual High School.",
         "id": "007",
         "eventImage": "../downloads/007.png"
+    },
+    {
+        "title": "Jay-z Concert",
+        "date": "Dec 17, 2026",
+        "time": "All day",
+        "website": "www.erica.com",
+        "address": "Yum Center",
+        "description": "<p>This guy is almost 60</p>",
+        "id": "008",
+        "eventImage": "../downloads/default-bkg.png"
     }
 ]

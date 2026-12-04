@@ -78,7 +78,7 @@ $newSignup = [
     'jobTitle' => $jobTitle,
     'wNumber' => $wNumber,
     'cellNumber' => $cellNumber,
-    'signupDate' => date('Y-m-d H:i:s'),
+    'signupDate' => date('M j, Y'),
     'notes' => ''
 ];
 

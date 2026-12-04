@@ -2,7 +2,7 @@
     {
         "first name": "Johnathan",
         "last name": "Deaner",
-        "date": "2026-11-11",
+        "date": "Nov 11, 2026",
         "number": "123-456-7890",
         "department": "Volunteer Department",
         "shift": "First",
@@ -12,7 +12,7 @@
     {
         "first name": "Jane",
         "last name": "Smith",
-        "date": "07-02-2024",
+        "date": "Jul 2, 2024",
         "number": "987-654-3210",
         "department": "Volunteer Department",
         "shift": "First, second",
@@ -22,7 +22,7 @@
     {
         "first name": "Alice",
         "last name": "Johnson",
-        "date": "07-03-2024",
+        "date": "Jul 3, 2024",
         "number": "555-123-4567",
         "department": "Volunteer Department",
         "shift": "First",
@@ -32,7 +32,7 @@
     {
         "first name": "Bob",
         "last name": "Brown",
-        "date": "07-04-2024",
+        "date": "Jul 4, 2024",
         "number": "444-555-6666",
         "department": "Volunteer Department",
         "shift": "Second",
@@ -42,7 +42,7 @@
     {
         "first name": "Charlie",
         "last name": "Davis",
-        "date": "07-05-2024",
+        "date": "Jul 5, 2024",
         "number": "333-444-5555",
         "department": "Volunteer Department",
         "shift": "Third",
@@ -52,7 +52,7 @@
     {
         "first name": "Jason",
         "last name": "Dobbins",
-        "date": "2026-10-23",
+        "date": "Oct 23, 2026",
         "number": "8592408504",
         "department": "Public Relations",
         "shift": "Third",
@@ -62,7 +62,7 @@
     {
         "first name": "David",
         "last name": "Curtis",
-        "date": "2026-10-20",
+        "date": "Oct 20, 2026",
         "number": "8592408509",
         "department": "Public Relations",
         "shift": "Third",
@@ -72,7 +72,7 @@
     {
         "first name": "Carla",
         "last name": "Ewing",
-        "date": "2026-11-04",
+        "date": "Nov 4, 2026",
         "number": "8592408504",
         "department": "Deed Room",
         "shift": "First",
@@ -80,7 +80,7 @@
         "event": "Dave Cheppell Show"
     },
     {
-        "date": "2026-11-28",
+        "date": "Nov 28, 2026",
         "number": "8592408508",
         "department": "Public Relations",
         "shift": "Second",
@@ -90,7 +90,7 @@
         "last name": "Dobbins"
     },
     {
-        "date": "2026-12-04",
+        "date": "Dec 4, 2026",
         "number": "8592408508",
         "department": "Deed Room",
         "shift": "Third",
