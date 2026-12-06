@@ -7,7 +7,8 @@ $input = json_decode(file_get_contents('php://input'), true);
 // Validate that all required fields are present
 if (!$input || !isset($input['fname']) || !isset($input['lname']) || 
     !isset($input['department']) || !isset($input['jobTitle']) || 
-    !isset($input['wNumber']) || !isset($input['cellNumber'])) {
+    !isset($input['wNumber']) || !isset($input['cellNumber']) ||
+    !isset($input['createPassword']) || !isset($input['verifyPassword'])) {
     
     http_response_code(400);
     echo json_encode([
@@ -25,6 +26,41 @@ $department = trim($input['department']);
 $jobTitle = trim($input['jobTitle']);
 $wNumber = trim($input['wNumber']);
 $cellNumber = trim($input['cellNumber']);
+$createPassword = $input['createPassword'];
+$verifyPassword = $input['verifyPassword'];
+
+if (!is_string($createPassword) || !is_string($verifyPassword) ||
+    $createPassword === '' || $verifyPassword === '') {
+    http_response_code(400);
+    echo json_encode([
+        'success' => false,
+        'message' => 'Password fields are mandatory.',
+        'isDuplicate' => false
+    ]);
+    exit;
+}
+
+if ($createPassword !== $verifyPassword) {
+    http_response_code(400);
+    echo json_encode([
+        'success' => false,
+        'message' => 'Passwords do not match.',
+        'isDuplicate' => false
+    ]);
+    exit;
+}
+
+if (preg_match('/\A.{7,}\z/us', $createPassword) !== 1 ||
+    preg_match('/\p{L}/u', $createPassword) !== 1 ||
+    preg_match('/\p{N}/u', $createPassword) !== 1) {
+    http_response_code(400);
+    echo json_encode([
+        'success' => false,
+        'message' => 'Password must be at least 7 characters long and contain letters and numbers.',
+        'isDuplicate' => false
+    ]);
+    exit;
+}
 
 // Validate that no field is empty
 if (empty($fname) || empty($lname) || empty($department) || empty($jobTitle) || empty($wNumber) || empty($cellNumber)) {
@@ -78,6 +114,7 @@ $newSignup = [
     'jobTitle' => $jobTitle,
     'wNumber' => $wNumber,
     'cellNumber' => $cellNumber,
+    'passwordHash' => password_hash($createPassword, PASSWORD_DEFAULT),
     'signupDate' => date('M j, Y'),
     'notes' => ''
 ];

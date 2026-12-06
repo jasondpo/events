@@ -48,5 +48,15 @@
         "description": "<p>This guy is almost 60</p>",
         "id": "008",
         "eventImage": "../downloads/default-bkg.png"
+    },
+    {
+        "title": "Light up Louisville",
+        "date": "Dec 5, 2026",
+        "time": "All day",
+        "website": "https://louisvilleky.gov/government/city-events/light-louisville",
+        "address": "Jefferson Street",
+        "description": "<p>A few trees will light up. And there will be a long parade</p>",
+        "id": "009",
+        "eventImage": "../downloads/default-bkg.png"
     }
 ]

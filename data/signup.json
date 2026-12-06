@@ -57,5 +57,16 @@
         "cellNumber": "8592408508",
         "signupDate": "Nov 30, 2026",
         "notes": ""
+    },
+    {
+        "fname": "Bobby",
+        "lname": "Brown",
+        "department": "Dixie Branch",
+        "jobTitle": "Administrator",
+        "wNumber": "5025745023",
+        "cellNumber": "8592408508",
+        "passwordHash": "$2y$10$GrkzxSRbCPmkKh52Rg1W8..yL7Y99DeCn3ciR/sje/VQ6Y8CrjJ7q",
+        "signupDate": "Dec 5, 2026",
+        "notes": ""
     }
 ]

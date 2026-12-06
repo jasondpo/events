@@ -24,11 +24,14 @@ if (empty($_SESSION['csrf'])) {
 function h($s) { return htmlspecialchars((string)$s, ENT_QUOTES, 'UTF-8'); }
 
 function format_event_date($value) {
-    $date = DateTimeImmutable::createFromFormat('!m-d-Y', (string)$value);
-    if ($date === false || $date->format('m-d-Y') !== (string)$value) {
-        return $value;
+    $value = (string)$value;
+    foreach (['Y-m-d', 'M j, Y', 'm-d-Y'] as $format) {
+        $date = DateTimeImmutable::createFromFormat('!' . $format, $value);
+        if ($date !== false && $date->format($format) === $value) {
+            return $date->format('M j, Y');
+        }
     }
-    return $date->format('m-d-Y');
+    return $value;
 }
 
 function format_event_time($value) {

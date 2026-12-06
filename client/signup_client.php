@@ -74,6 +74,16 @@
                 <label for="cellNumber">Cell Number <span class="required">*</span></label>
                 <input type="tel" id="cellNumber" name="cellNumber" placeholder="Enter cell number" required>
             </div>
+
+            <div class="form-group">
+                <label for="createPassword">Create Password <span class="required">*</span></label>
+                <input type="password" id="createPassword" name="createPassword" autocomplete="new-password" minlength="7" required>
+            </div>
+
+            <div class="form-group">
+                <label for="verifyPassword">Verify Password <span class="required">*</span></label>
+                <input type="password" id="verifyPassword" name="verifyPassword" autocomplete="new-password" required>
+            </div>
             
             <button type="submit">Submit Signup</button>
             
@@ -104,12 +114,26 @@
                 department: formData.get('department').trim(),
                 jobTitle: formData.get('jobTitle').trim(),
                 wNumber: formData.get('wNumber').trim(),
-                cellNumber: formData.get('cellNumber').trim()
+                cellNumber: formData.get('cellNumber').trim(),
+                createPassword: formData.get('createPassword'),
+                verifyPassword: formData.get('verifyPassword')
             };
 
             // Validate all fields are filled
-            if (!data.fname || !data.lname || !data.department || !data.jobTitle || !data.wNumber || !data.cellNumber) {
+            if (!data.fname || !data.lname || !data.department || !data.jobTitle || !data.wNumber || !data.cellNumber || !data.createPassword || !data.verifyPassword) {
                 showError('All fields are mandatory. Please fill in all fields.');
+                return;
+            }
+
+            if (data.createPassword !== data.verifyPassword) {
+                showError('Passwords do not match.');
+                return;
+            }
+
+            if (Array.from(data.createPassword).length < 7 ||
+                !/\p{L}/u.test(data.createPassword) ||
+                !/\p{N}/u.test(data.createPassword)) {
+                showError('Password must be at least 7 characters long and contain letters and numbers.');
                 return;
             }
 
