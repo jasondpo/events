@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Volunteer Schedule Architecture</title>
+  <style>
+    :root { color-scheme: light; --ink:#172033; --muted:#64748b; --line:#94a3b8; --blue:#2563eb; --cyan:#0891b2; --amber:#d97706; --green:#059669; --red:#dc2626; --paper:#f8fafc; }
+    * { box-sizing:border-box; }
+    body { margin:0; font:14px/1.45 Inter, ui-sans-serif, system-ui, sans-serif; color:var(--ink); background:var(--paper); }
+    header { padding:18px 24px 12px; border-bottom:1px solid #e2e8f0; background:white; }
+    h1 { margin:0 0 3px; font-size:20px; }
+    header p { margin:0; color:var(--muted); }
+    main { min-width:980px; padding:18px 24px 30px; }
+    .diagram { position:relative; min-height:590px; border:1px solid #e2e8f0; border-radius:14px; background:radial-gradient(#dbe4ef 1px, transparent 1px); background-size:18px 18px; overflow:hidden; }
+    .lane { position:absolute; border:1px dashed #cbd5e1; border-radius:12px; background:rgba(255,255,255,.76); }
+    .lane-title { position:absolute; top:-11px; left:12px; padding:0 7px; background:white; color:var(--muted); font-size:11px; font-weight:800; letter-spacing:.08em; text-transform:uppercase; }
+    .lane.browser { left:18px; top:18px; width:178px; height:410px; }
+    .lane.server { left:236px; top:18px; width:430px; height:410px; }
+    .lane.data { right:18px; top:18px; width:274px; height:410px; }
+    .lane.support { left:18px; right:18px; bottom:18px; height:112px; }
+    .node { position:absolute; padding:10px 12px; border:1px solid #cbd5e1; border-radius:9px; background:white; box-shadow:0 3px 10px rgba(15,23,42,.07); }
+    .node strong { display:block; margin-bottom:3px; font-size:13px; }
+    .node span { display:block; color:var(--muted); font-size:11px; }
+    .node.blue { border-left:4px solid var(--blue); }
+    .node.cyan { border-left:4px solid var(--cyan); }
+    .node.amber { border-left:4px solid var(--amber); }
+    .node.green { border-left:4px solid var(--green); }
+    .node.red { border-left:4px solid var(--red); }
+    .browser-form { left:24px; top:62px; width:130px; }
+    .browser-list { left:24px; top:158px; width:130px; }
+    .browser-js { left:24px; top:254px; width:130px; }
+    .auth { left:254px; top:55px; width:180px; }
+    .session { left:454px; top:55px; width:194px; }
+    .controller { left:254px; top:145px; width:394px; }
+    .model { left:254px; top:260px; width:394px; }
+    .signup { right:32px; top:55px; width:246px; }
+    .events { right:32px; top:145px; width:246px; }
+    .schedule { right:32px; top:235px; width:246px; }
+    .backup { right:32px; top:325px; width:246px; }
+    .nav { left:36px; top:32px; width:175px; }
+    .css { left:231px; top:32px; width:175px; }
+    .csrf { left:426px; top:32px; width:175px; }
+    .validation { left:621px; top:32px; width:175px; }
+    .backuplogic { right:36px; top:32px; width:175px; }
+    svg.arrows { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
+    .arrow { fill:none; stroke:#64748b; stroke-width:1.6; marker-end:url(#arrowhead); }
+    .arrow.blue { stroke:var(--blue); }
+    .arrow.green { stroke:var(--green); }
+    .arrow.amber { stroke:var(--amber); }
+    .label { fill:#475569; font-size:10px; font-weight:700; }
+    .legend { display:flex; gap:18px; margin-top:12px; color:var(--muted); font-size:12px; }
+    .key { display:flex; align-items:center; gap:6px; }
+    .swatch { width:10px; height:10px; border-radius:2px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Volunteer Schedule Admin — Architecture</h1>
+    <p>Server-rendered PHP CRUD page with JSON-backed data and session-protected mutations</p>
+  </header>
+  <main>
+    <div class="diagram" aria-label="Architecture diagram for volunteerScheduleAdmin.php">
+      <div class="lane browser"><span class="lane-title">Browser / View</span></div>
+      <div class="lane server"><span class="lane-title">PHP Application</span></div>
+      <div class="lane data"><span class="lane-title">JSON Data</span></div>
+      <div class="lane support"><span class="lane-title">Cross-cutting Concerns</span></div>
+
+      <div class="node blue browser-form"><strong>Entry Form</strong><span>Create / Edit / Cancel</span></div>
+      <div class="node blue browser-list"><strong>Schedule Cards</strong><span>Edit / Move / Delete</span></div>
+      <div class="node blue browser-js"><strong>Selection Script</strong><span>Prefills volunteer fields</span></div>
+
+      <div class="node red auth"><strong>Access Guard</strong><span>Optional HTTP Basic auth</span></div>
+      <div class="node amber session"><strong>Session State</strong><span>CSRF token + flash message</span></div>
+      <div class="node cyan controller"><strong>Request Controller</strong><span>GET loads UI · POST validates then create/update/delete/move</span></div>
+      <div class="node green model"><strong>Data + Formatting Helpers</strong><span>Load JSON · normalize names/dates/times/phones · save schedule</span></div>
+
+      <div class="node green signup"><strong>signup.json</strong><span>Volunteer names, department, cell</span></div>
+      <div class="node green events"><strong>upcomingEvents.json</strong><span>Event title options</span></div>
+      <div class="node green schedule"><strong>volunteerSchedule.json</strong><span>Persistent schedule entries</span></div>
+      <div class="node amber backup"><strong>volunteerSchedule.json.bak</strong><span>Pre-write backup copy</span></div>
+
+      <div class="node nav"><strong>main-nav-admin.php</strong><span>Shared admin navigation</span></div>
+      <div class="node nav css" style="border-left:4px solid #8b5cf6"><strong>CSS Assets</strong><span>color.css + admin page CSS</span></div>
+      <div class="node nav csrf" style="border-left:4px solid #d97706"><strong>CSRF Gate</strong><span>Token checked on every POST</span></div>
+      <div class="node nav validation" style="border-left:4px solid #059669"><strong>Validation</strong><span>Required names · index bounds · HTML escaping</span></div>
+      <div class="node nav backuplogic" style="border-left:4px solid #dc2626"><strong>Safe Write</strong><span>LOCK_EX temp file → rename</span></div>
+
+      <svg class="arrows" viewBox="0 0 980 590" aria-hidden="true">
+        <defs><marker id="arrowhead" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#64748b"/></marker></defs>
+        <path class="arrow blue" d="M158 178 C192 178 210 178 254 178"/>
+        <text class="label" x="168" y="168">GET / POST</text>
+        <path class="arrow" d="M154 274 C192 274 216 205 254 205"/>
+        <text class="label" x="164" y="264">select / submit</text>
+        <path class="arrow blue" d="M648 170 C690 170 750 76 706 76"/>
+        <text class="label" x="670" y="137">load names</text>
+        <path class="arrow green" d="M648 190 C690 190 750 166 706 166"/>
+        <text class="label" x="673" y="187">load titles</text>
+        <path class="arrow amber" d="M648 292 C700 292 736 256 706 256"/>
+        <text class="label" x="660" y="280">load / save</text>
+        <path class="arrow green" d="M648 302 C710 302 730 346 706 346"/>
+        <text class="label" x="674" y="342">backup before write</text>
+        <path class="arrow" d="M254 125 C230 125 210 145 158 145"/>
+        <text class="label" x="166" y="119">rendered HTML</text>
+        <path class="arrow" d="M254 88 C220 88 190 88 158 88"/>
+        <text class="label" x="178" y="78">401 if denied</text>
+        <path class="arrow" d="M454 88 C420 88 370 88 434 88"/>
+        <text class="label" x="376" y="78">session</text>
+      </svg>
+    </div>
+    <div class="legend" aria-label="Legend">
+      <span class="key"><i class="swatch" style="background:#2563eb"></i>Browser UI</span>
+      <span class="key"><i class="swatch" style="background:#0891b2"></i>Request orchestration</span>
+      <span class="key"><i class="swatch" style="background:#059669"></i>Data + persistence</span>
+      <span class="key"><i class="swatch" style="background:#d97706"></i>Session / backup state</span>
+      <span class="key"><i class="swatch" style="background:#dc2626"></i>Access / write safety</span>
+    </div>
+  </main>
+</body>
+</html>

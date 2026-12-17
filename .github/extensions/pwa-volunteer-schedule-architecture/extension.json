@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "initialization": "module",
+  "canvases": [
+    {
+      "id": "pwa-volunteer-schedule-architecture",
+      "displayName": "Volunteer Schedule Architecture",
+      "description": "Architectural diagram of the volunteer schedule administration page."
+    }
+  ]
+}

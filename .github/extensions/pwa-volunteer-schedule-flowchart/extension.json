@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "initialization": "module",
+  "canvases": [
+    {
+      "id": "pwa-volunteer-schedule-flowchart",
+      "displayName": "Volunteer Schedule Flowchart",
+      "description": "Flowchart for volunteerScheduleAdmin.php request handling and schedule mutations."
+    }
+  ]
+}
